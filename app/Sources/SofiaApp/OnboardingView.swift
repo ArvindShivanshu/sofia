@@ -197,7 +197,8 @@ struct OnboardingView: View {
     /// "Sofia" and the three steps, as pills. The step in progress is
     /// filled; finished ones carry a check (never colour alone).
     var topBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
+            DropMark(size: 24)
             Text("Sofia").font(.system(.title3, weight: .bold)).foregroundStyle(OB.ink)
                 .accessibilityHidden(true)
             Spacer()
@@ -258,9 +259,8 @@ struct OnboardingView: View {
                 .buttonStyle(OBTextButton())
                 .keyboardShortcut(.cancelAction)
                 .obControl("Back", hint: "Goes to the previous step. Esc also goes back.")
-            } else {
-                PoweredBySimplora()
             }
+            PoweredBySimplora()
             Spacer()
             if let note = footerNote {
                 Text(note).font(.system(.callout, weight: .medium)).foregroundStyle(OB.ink2)

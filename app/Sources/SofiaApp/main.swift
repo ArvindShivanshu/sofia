@@ -64,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         NSApp.appearance = NSAppearance(named: .aqua)
+        popover.appearance = NSAppearance(named: .aqua)
         // Apps a crashed or killed run asked for their accessibility tree go back first.
         try? FileManager.default.createDirectory(at: UpdateController.profile, withIntermediateDirectories: true)
         SecureFieldMask.manualStateFile = UpdateController.profile.appendingPathComponent("manual-accessibility.json")
@@ -458,6 +459,7 @@ enum AppWindows {
         }
         let host = NSHostingController(rootView: view)
         let w = NSWindow(contentViewController: host)
+        w.appearance = NSAppearance(named: .aqua)
         w.styleMask = style
         w.title = title
         if name == "onboarding" {
