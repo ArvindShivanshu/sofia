@@ -438,11 +438,9 @@ enum AppWindows {
         case "settings":
             view = AnyView(SettingsView(state: state))
             title = "Settings"
-            style.insert(.fullSizeContentView)
         case "history":
             view = AnyView(HistoryView(state: state))
             title = "History"
-            style.insert(.fullSizeContentView)
         case "workflows":
             view = AnyView(WorkflowsView(state: state))
             title = "Sofia Workflows"
@@ -465,8 +463,8 @@ enum AppWindows {
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
         }
-        if name == "settings" || name == "history" || name == "workflows" || name == "palette" {
-            // Quiet chrome like the mock: no visible title, content runs under the bar.
+        if name == "workflows" || name == "palette" {
+            // Quiet chrome for custom tool windows.
             w.titleVisibility = .hidden
             w.titlebarAppearsTransparent = true
         }

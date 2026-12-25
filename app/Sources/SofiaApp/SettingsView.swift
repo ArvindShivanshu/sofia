@@ -44,27 +44,32 @@ struct SettingsView: View {
             }
             .navigationSplitViewColumnWidth(170)
         } detail: {
-            Group {
-                switch pane ?? .general {
-                case .general: general
-                case .models: models
-                case .safety: safety
-                case .privacy: privacy
-                case .shortcuts: shortcuts
-                case .voice: voice
-                case .about: about
+            VStack(spacing: 0) {
+                HStack {
+                    Text((pane ?? .general).rawValue).font(T.title).foregroundStyle(P.ink)
+                    Spacer()
                 }
-            }
-            .formStyle(.grouped)
-            .toggleStyle(CanopySwitch())
-            .safeAreaInset(edge: .top, spacing: 0) {
-                Text((pane ?? .general).rawValue).font(T.title).foregroundStyle(P.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 20).padding(.top, 14)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .background(P.surface)
+                Divider().overlay(P.hairline)
+                Group {
+                    switch pane ?? .general {
+                    case .general: general
+                    case .models: models
+                    case .safety: safety
+                    case .privacy: privacy
+                    case .shortcuts: shortcuts
+                    case .voice: voice
+                    case .about: about
+                    }
+                }
+                .formStyle(.grouped)
+                .toggleStyle(CanopySwitch())
             }
         }
         .tint(P.canopy)
-        .frame(width: 700, height: 520)
+        .frame(width: 720, height: 540)
     }
 
     var general: some View {
@@ -180,7 +185,7 @@ struct SettingsView: View {
                     })) {
                         ForEach(BrainLaunch.providers, id: \.name) { Text($0.name).tag($0.name) }
                     }.labelsHidden().frame(width: 110)
-                    TextField("", text: $state.model).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 130)
+                    TextField("", text: $state.model).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 190)
                         .onSubmit { state.brainSettingsChanged() }
                 }
             }
@@ -222,13 +227,16 @@ struct SettingsView: View {
                         Button("Replace") { keyDraft.beginReplacement() }
                     }
                 } else {
-                    HStack {
+                    HStack(spacing: 8) {
                         SecureField("Paste the key", text: $keyDraft.value)
+                            .textFieldStyle(.roundedBorder)
                         Button("Save") {
                             if keyDraft.save(using: { KeychainStore.save($0, account: keyAccount) }) {
                                 state.keySaved(account: keyAccount)
                             }
-                        }.disabled(!keyDraft.canSave)
+                        }
+                        .buttonStyle(PrimaryButton())
+                        .disabled(!keyDraft.canSave)
                     }
                 }
                 if keyDraft.saveFailed { Text("Could not save to Keychain. Try again.").foregroundStyle(.red) }
