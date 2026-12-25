@@ -31,12 +31,14 @@
 
 ## Highlights
 
-- **Voice-First & Text Control**: Hold `⌃Space` from any app to speak, or open the menu-bar popover and Command Palette (`⌘`) to type instructions.
+- **Light-First Desktop UI**: Fixed-size rectangular two-column menu-bar popover (`660×440`), draggable companion orb, animated **Simplora** SVG loader, and a centered Sofia mark with the rounded **Simplora** `S` corner badge.
+- **Voice-First & Text Control**: Hold `⌃Space` from any app to speak, or open the menu-bar popover and Command Palette (`⌘`) to type instructions. Live mode includes voice/silence gating (`900 ms` pause detection) and English-first prompting to prevent spurious replies on ambient noise.
 - **Quick-Action Chips & Active App Context**: One-click prompt starters (*Summarize screen*, *Draft reply*, *Find on page*) and live target app awareness.
 - **Three Safety-First Modes**:
-  - **Dry-run**: Plans steps and previews where Sofia would act without clicking anything.
-  - **Background**: Operates inside the target app while your real pointer stays put.
-  - **Drive**: Uses your real mouse and keyboard; moving your mouse or pressing `Esc` twice stops everything immediately.
+  - **Dry-run**: Plans steps and previews where Sofia would act without clicking anything (steps are explicitly labeled `Simulated ·`).
+  - **Background**: Brings opened apps to the front and sends Accessibility/background events while your real pointer stays put.
+  - **Drive**: Uses your real mouse and keyboard (recommended for Electron/Catalyst apps like WhatsApp); moving your mouse or pressing `Esc` twice stops everything immediately.
+- **Streamlined Safety Defaults**: Everyday actions run without popping up a 3-second countdown (`confirmRisky` is off by default); safety confirmations still wait `10 s` before quitting apps, closing windows/tabs, or touching passwords, payments, and credentials.
 - **Saved Workflows & Routines**: Pin and run repeatable multi-step routines in one click.
 - **History Dashboard**: Track tasks completed today, average step latency, and detailed 6-stage timing (`See`, `Send`, `Think`, `Act`, `App`, `Check`).
 - **On-Device Speech & Keychain Security**: Local speech-to-text models (`Parakeet v3`, `Canary 180M Flash`, `Whisper`) and API keys stored in your macOS login Keychain.
@@ -71,8 +73,9 @@
 ```bash
 git clone https://github.com/ArvindShivanshu/sofia.git
 cd sofia
-make app
-open app/build/Sofia.app
+make app-debug
+rm -rf /Applications/Sofia.app && ditto app/build/Sofia.app /Applications/Sofia.app
+open /Applications/Sofia.app
 ```
 
 > **Tip:** To try Sofia immediately without an API key, select the built-in **Demo** model during onboarding or run:
@@ -86,6 +89,10 @@ When `Sofia.app` launches for the first time, grant these permissions to **Sofia
 1. **Screen & System Audio Recording** (reopen Sofia when prompted)
 2. **Accessibility**
 3. **Microphone**
+
+### Troubleshooting
+- **`waiting for a fresh frame`**: Toggle **Sofia** off and back on in **System Settings → Privacy & Security → Screen & System Audio Recording**, then quit and reopen `/Applications/Sofia.app`. Check `~/Library/Logs/Sofia/brain.log` for the `fresh() timed out:` diagnostic line.
+- **Clicks fail inside WhatsApp / web-backed apps**: **Background** mode uses Accessibility/synthetic events, which some Catalyst or Electron apps ignore. Enable **Settings → Safety → Allow Drive mode** and switch to **Drive** so clicks and typing use your real mouse and keyboard.
 
 ---
 
