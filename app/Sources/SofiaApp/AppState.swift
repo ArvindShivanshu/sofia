@@ -489,7 +489,7 @@ final class AppState: ObservableObject {
         } else {
             companion = CompanionSettings.load(from: d)
         }
-        mode = InputMode(rawValue: d.string(forKey: "mode") ?? "") ?? .background
+        mode = InputMode(rawValue: d.string(forKey: "mode") ?? "") ?? .drive
         brainURL = d.string(forKey: "brainURL") ?? Sofia.defaultBrainURL
         if let saved = d.string(forKey: "provider") {
             provider = saved
@@ -518,7 +518,7 @@ final class AppState: ObservableObject {
             d.set(first.model, forKey: "model")
             d.set(true, forKey: "providerPickedForMe")
         }
-        driveConsent = d.bool(forKey: "driveConsent")
+        driveConsent = d.object(forKey: "driveConsent") as? Bool ?? true
         confirmRisky = d.object(forKey: "confirmRisky") as? Bool ?? false
         let storedCountdown = d.object(forKey: "countdown") as? Int ?? 10
         countdown = min(10, max(1, storedCountdown))
