@@ -169,6 +169,8 @@ public struct LabelPill: View {
         HStack(spacing: 7) {
             if state == .listening {
                 VoiceWaveformBars(time: time)
+            } else if state == .thinking || state == .waiting {
+                SimploraLoader(size: 13, color: state.dot)
             } else {
                 Circle().fill(state.dot).frame(width: 6, height: 6)
             }

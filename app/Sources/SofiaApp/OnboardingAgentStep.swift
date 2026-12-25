@@ -174,7 +174,7 @@ extension OnboardingView {
             }
             if checkingAccounts {
                 HStack(spacing: 8) {
-                    if isStatic { Image(systemName: "hourglass").foregroundStyle(OB.ink2) } else { ProgressView().controlSize(.small) }
+                    SimploraLoader(size: 14, color: OB.accentText, staticProgress: isStatic ? 0.0 : nil)
                     Text("Looking for agents signed in on this Mac").font(.callout).foregroundStyle(OB.ink2)
                 }
                 .obLabel("Looking for agents signed in on this Mac")

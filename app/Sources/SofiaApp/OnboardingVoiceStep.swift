@@ -123,7 +123,7 @@ extension OnboardingView {
     @ViewBuilder func speechAction(_ m: LocalSpeechModel, _ s: SpeechModelState, inUse: Bool) -> some View {
         switch s {
         case .checking, .unavailable:
-            if speech.available && !speech.needsRuntime && !isStatic { ProgressView().controlSize(.small) }
+            if speech.available && !speech.needsRuntime && !isStatic { SimploraLoader(size: 14, color: P.canopy) }
         case .missing, .failed:
             Button(s == .missing ? "Download" : "Try again") { download(m) }
                 .buttonStyle(OBSecondaryButton())

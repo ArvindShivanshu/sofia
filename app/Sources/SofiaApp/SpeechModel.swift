@@ -150,7 +150,7 @@ struct SpeechRecognitionSection: View {
                 Text(m.size).font(T.caption).foregroundStyle(P.ink3)
                 Spacer()
                 switch models.state(m.id) {
-                case .checking, .unavailable: ProgressView().controlSize(.small)
+                case .checking, .unavailable: SimploraLoader(size: 14, color: P.canopy)
                 case .missing, .failed:
                     Button("Download") { models.install(m.id) { state.speechModel = m.id } }
                         .disabled(models.working != nil || models.needsRuntime)

@@ -317,7 +317,7 @@ struct ChatGPTSignInControls: View {
         case .waiting(let page):
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
+                    SimploraLoader(size: 14, color: P.canopy)
                     Text("Finish signing in on the page Codex opened in your browser.").font(T.callout).foregroundStyle(P.ink2)
                     Button("Cancel") { state.cancelChatGPTSignIn?() }.buttonStyle(LinkButton())
                 }

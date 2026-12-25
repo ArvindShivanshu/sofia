@@ -102,7 +102,7 @@ struct PopoverView: View {
             if failed {
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(P.cutaway)
             } else {
-                ProgressView().controlSize(.mini)
+                SimploraLoader(size: 13, color: P.canopy)
             }
             Text(note).font(T.callout).foregroundStyle(P.ink2).fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
@@ -162,9 +162,21 @@ struct PopoverView: View {
                     .font(T.caption).foregroundStyle(P.ink3).lineLimit(1)
             }
             Spacer()
-            SofiaBadge(text: statusText.0, color: statusText.1,
-                          softFill: statusText.1.opacity(0.10), border: statusText.1.opacity(0.28))
-                .accessibilityElement(children: .combine)
+            HStack(spacing: 5) {
+                if state.status == .connecting || (state.status == .connected && (state.menuBarActivity.displayLabel == .thinking || state.menuBarActivity.displayLabel == .waiting)) {
+                    SimploraLoader(size: 11, color: statusText.1, staticProgress: isStatic ? 0.0 : nil)
+                }
+                Text(statusText.0)
+                    .font(T.caption.weight(.bold))
+                    .foregroundStyle(statusText.1)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(statusText.1.opacity(0.10)))
+            .overlay(Capsule().stroke(statusText.1.opacity(0.28), lineWidth: 1))
+            .accessibilityElement(children: .combine)
             Button(action: openPalette) {
                 Image(systemName: "command").font(.system(size: 12, weight: .semibold)).foregroundStyle(P.ink2)
                     .frame(width: 26, height: 26)

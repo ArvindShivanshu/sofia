@@ -172,11 +172,9 @@ struct StepGlyph: View {
                 Circle().fill(P.canopySoft)
                 Image(systemName: "checkmark").font(.system(size: 7.5, weight: .bold)).foregroundStyle(P.canopy)
             case .active:
-                Circle().fill(P.canopySoft)
-                Circle().fill(P.canopy).frame(width: 6, height: 6)
-                    .opacity(Theme.Motion.reduce ? 1 : 0.5 + 0.5 * cos(time * 4))
+                SimploraLoader(size: 13, color: P.canopy)
             case .waiting:
-                Circle().stroke(P.hold, lineWidth: 2).padding(2)
+                SimploraLoader(size: 13, color: P.hold)
             case .todo:
                 Circle().stroke(P.ink3, lineWidth: 1).padding(1.5)
             case .failed:
