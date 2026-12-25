@@ -1569,6 +1569,17 @@ class Session:
                 ),
                 5,
             ):
+                newest = self.ring.newest()
+                age = f"{self.clock.now() - newest.t:.1f}s" if newest is not None else "none"
+                log(
+                    f"fresh() timed out: frames_held={self.frames_held!r} "
+                    f"frame_hold={self._frame_hold!r} fresh_after={after!r} "
+                    f"newest_age={age}"
+                )
+                if newest is None:
+                    raise ValueError(
+                        "waiting for a fresh frame (no screen frame received yet; check Screen Recording permission)"
+                    )
                 raise ValueError("waiting for a fresh frame")
             if self._frame_generation != generation and not allow_held:
                 # Any hold during the wait refuses the action, even one
