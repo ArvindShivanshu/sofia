@@ -28,7 +28,7 @@ import Testing
     let window = NSWindow(contentViewController: host)
     defer { window.orderOut(nil) }
 
-    // Fixed desktop rectangular window keeps a steady 660x440 size across state changes.
+    // Fixed desktop rectangular window keeps a steady 660x500 size across state changes.
     func allScrollViews(in view: NSView) -> [NSScrollView] {
         var out: [NSScrollView] = []
         if let scroll = view as? NSScrollView { out.append(scroll) }
@@ -44,7 +44,7 @@ import Testing
             if let scroll = scrolls.last, let doc = scroll.documentView,
                scroll.contentSize.height > 0,
                (doc.frame.height > scroll.contentSize.height) == overflow,
-               size.height == 440 {
+               size.height == 500 {
                 return size
             }
             try await Task.sleep(for: .milliseconds(10))
@@ -54,12 +54,12 @@ import Testing
     }
 
     let idle = try await settle(overflow: false)
-    #expect(idle.width == 660 && idle.height == 440)
+    #expect(idle.width == 660 && idle.height == 500)
     var task = TaskRecord(id: "1", title: "Test", state: "active", started: Date(), mode: "background")
     task.steps = (1...60).map { Step(id: String($0), line: "test", text: "Step \($0)", status: .done) }
     state.tasks = [task]
     let tall = try await settle(overflow: true)
-    #expect(tall.height == 440, "keeps fixed rectangular height")
+    #expect(tall.height == 500, "keeps fixed rectangular height")
     let scroll = try #require(allScrollViews(in: host.view).last)
     let document = try #require(scroll.documentView)
     document.scrollToVisible(CGRect(x: 0, y: document.frame.maxY - 1, width: 1, height: 1))

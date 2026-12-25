@@ -58,12 +58,13 @@ struct PopoverView: View {
             }
             .padding(16)
             .frame(maxHeight: .infinity, alignment: .top)
+            .clipped()
 
             Divider().overlay(P.hairline)
             footer.padding(.horizontal, 16).padding(.vertical, 10)
                 .background(P.surface)
         }
-        .frame(width: 660, height: min(440, maximumHeight ?? 440))
+        .frame(width: 660, height: min(500, maximumHeight ?? 500))
         .background(P.surfaceSunken.opacity(Theme.Accessibility.reduceTransparency ? 1 : 0))
     }
 

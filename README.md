@@ -21,7 +21,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/sofia-app-popover-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/sofia-app-popover-light.png">
-    <img src="assets/sofia-app-popover-light.png" alt="Sofia Menu-Bar Popover" width="380">
+    <img src="assets/sofia-app-popover-light.png" alt="Sofia Menu-Bar Popover" width="640">
   </picture>
 </div>
 
