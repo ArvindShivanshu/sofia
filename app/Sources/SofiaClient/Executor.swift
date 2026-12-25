@@ -848,12 +848,9 @@ public final class Executor {
             return ExecOutcome(ok: true, via: "dry-run", postedAt: clock.now(), observed: ["open": kind])
         }
         let t = clock.now()
-        if let err = performOpen(target, mode == .drive) { return fail(err) }
-        // Background opens without bringing the app forward, so nothing says
-        // where the next keys go: a `press cmd+l` straight after `open
-        // "Safari"` came back as no_target_app, or went to the app used before.
-        // The app just opened is now the one that receives pointless commands
-        // (keys, typing) until a click names another.
+        if let err = performOpen(target, true) { return fail(err) }
+        // In Background mode, track the app just opened so pointless commands
+        // (keys, typing) go to it until a click names another.
         if mode == .background, held.isEmpty {
             launchingPath = nil
             switch target {
