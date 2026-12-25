@@ -1622,7 +1622,8 @@ final class AppState: ObservableObject {
     }
 
     func commandDone(_ c: WireCommand, _ out: ExecOutcome) {
-        var s = Step(id: c.cmd_id, line: c.line, text: Step.words(for: c.line), status: out.ok ? .done : .failed, ok: out.ok, via: out.via)
+        let isDryRun = out.via == "dry-run"
+        var s = Step(id: c.cmd_id, line: c.line, text: Step.words(for: c.line, dryRun: isDryRun), status: out.ok ? .done : .failed, ok: out.ok, via: out.via)
         if let w = confirmStarted.removeValue(forKey: c.cmd_id) { s.waitedMs = Date().timeIntervalSince(w) * 1000 }
         TaskBook.record(s, session: brainSession, in: &tasks)
     }
@@ -1666,29 +1667,34 @@ extension Step {
     }
 
     /// Plain words for a command line ("click 712 116" -> "Clicked").
-    static func words(for line: String) -> String {
-        guard let c = CommandParser.parse(line)?.command else { return line }
-        switch c {
-        case .type(let t): return "Typed \"\(t)\""
-        case .click: return "Clicked"
-        case .double: return "Double-clicked"
-        case .press(let k): return "Pressed \(k.joined(separator: "+"))"
-        case .scroll: return "Scrolled"
-        case .drag: return "Dragged"
-        case .move: return "Moved"
-        case .wait(let ms): return "Waited \(ms) ms"
-        case .say(let t): return "Said \"\(t)\""
-        case .done(let t): return t.isEmpty ? "Done" : t
-        case .inspect: return "Looked closer"
-        case .pressElement: return "Pressed"
-        case .typeElement(_, let t): return "Typed \"\(t)\""
-        case .focusElement: return "Focused"
-        case .open(let name): return "Opened \(name)"
-        case .pointAt(_, _, let l), .pointElement(_, let l): return l.isEmpty ? "Pointed" : "Pointed at \"\(l)\""
-        case .draw(let d): return DrawWords.done(d)
-        case .clearInk: return "Cleared the drawings"
-        default: return line
+    static func words(for line: String, dryRun: Bool = false) -> String {
+        let base: String
+        if let c = CommandParser.parse(line)?.command {
+            switch c {
+            case .type(let t): base = "Typed \"\(t)\""
+            case .click: base = "Clicked"
+            case .double: base = "Double-clicked"
+            case .press(let k): base = "Pressed \(k.joined(separator: "+"))"
+            case .scroll: base = "Scrolled"
+            case .drag: base = "Dragged"
+            case .move: base = "Moved"
+            case .wait(let ms): base = "Waited \(ms) ms"
+            case .say(let t): base = "Said \"\(t)\""
+            case .done(let t): base = t.isEmpty ? "Done" : t
+            case .inspect: base = "Looked closer"
+            case .pressElement: base = "Pressed"
+            case .typeElement(_, let t): base = "Typed \"\(t)\""
+            case .focusElement: base = "Focused"
+            case .open(let name): base = "Opened \(name)"
+            case .pointAt(_, _, let l), .pointElement(_, let l): base = l.isEmpty ? "Pointed" : "Pointed at \"\(l)\""
+            case .draw(let d): base = DrawWords.done(d)
+            case .clearInk: base = "Cleared the drawings"
+            default: base = line
+            }
+        } else {
+            base = line
         }
+        return dryRun ? "Simulated · \(base)" : base
     }
 }
 

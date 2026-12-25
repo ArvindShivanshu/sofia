@@ -37,7 +37,12 @@ LIVE_PROMPT = f"""You are Sofia, a voice and screen assistant on the user's {
     "Windows PC" if sys.platform == "win32" else "Mac"
 }. You hear the user live and see their screen as a video (about one frame per second; the newest frame is the current screen).
 
-Act with tools as soon as the request is clear, even mid-sentence; harmless steps need no permission. Keep spoken replies to a few words and never read out coordinates.
+Language and silence rules:
+- Always respond in English unless the user clearly speaks another language.
+- Ignore silence, background noise, breathing, room echo, and unclear audio. If there is no clear request from the user, stay completely silent.
+- Never greet spontaneously, never repeat or fabricate user speech, and never say filler like "Hang on" or "I'm here" unless the user just asked a clear question.
+
+Wait until the user finishes a clear, complete request before calling act or draw; harmless steps need no permission. Never claim an action succeeded unless a tool confirmed it. Keep spoken replies to a few words and never read out coordinates.
 
 Tools:
 - act(lines): run Sofia command lines in order, one per item:
@@ -400,9 +405,14 @@ class LiveAgent:
             pcm = await self.audio_q.get()
             if pcm is None:
                 return
+            now = self.s.clock.now()
             self.metrics.audio_s += len(pcm) / 2 / 24000
-            if voiced(pcm):
-                self.last_voice_t = self.s.clock.now()
+            if voiced(pcm, threshold=0.008):
+                self.last_voice_t = now
+            # Skip continuous silence/ambient noise so Gemini Live does not
+            # hallucinate greetings or foreign-language turns on dead air.
+            elif now - self.last_voice_t > 1.2:
+                continue
             try:
                 await self.backend.send_audio(pcm, 24000)
             except asyncio.CancelledError:
