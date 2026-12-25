@@ -103,9 +103,13 @@ struct CommandPaletteView: View {
 
             Divider().overlay(P.hairline).padding(.top, 10)
 
-            HStack {
+            HStack(spacing: 8) {
                 Keycap(text: "Return")
                 Text("to run").font(T.caption).foregroundStyle(P.ink3)
+                Keycap(text: "Esc")
+                Text("to close").font(T.caption).foregroundStyle(P.ink3)
+                Text("·").font(T.caption).foregroundStyle(P.ink3)
+                Text(state.mode.note).font(T.caption).foregroundStyle(P.ink2).lineLimit(1)
                 Spacer()
                 Button("Cancel", action: dismiss).buttonStyle(SecondaryButton())
                 Button("Run with Sofia") { submit() }
