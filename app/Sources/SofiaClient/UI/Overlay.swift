@@ -107,7 +107,15 @@ struct OverlayRootView: View {
                     .scaleEffect(pose.scale, anchor: UnitPoint(x: 16 / 28, y: 16 / 28))
                     .rotationEffect(.degrees(pose.tilt), anchor: UnitPoint(x: 16 / 28, y: 16 / 28))
                     .position(x: tip.x - 3 + 14 + pose.shake, y: tip.y - 3 + 14)
-                    .allowsHitTesting(false)
+                    .contentShape(Circle().inset(by: -8))
+                    .gesture(
+                        DragGesture(minimumDistance: 1, coordinateSpace: .named("overlay"))
+                            .onChanged { v in
+                                model.isDragging = true
+                                model.dragTo(CGPoint(x: origin.x + v.location.x - 11, y: origin.y + v.location.y - 11))
+                            }
+                            .onEnded { _ in model.isDragging = false }
+                    )
                 if let b = model.bubble {
                     let flip = center.x + 24 + 240 > size.width
                     let w: CGFloat = 264, h: CGFloat = 140
@@ -312,15 +320,18 @@ public final class OverlayController {
         let pointer = Displays.pointer
         model.advance(pointer: pointer)
         drawing.step(pointer: pointer, now: model.pose.time)
-        // Clicks pass through except over a pill.
+        // Clicks pass through except over a pill or the draggable buddy orb.
         let yields = model.confirm == nil && OwnWindows.pillYields
         let pill = yields ? nil : model.pillRect?.insetBy(dx: -2, dy: -2)
-        // The pill takes clicks once the pointer reaches it, so drive mode
+        let buddyVisible = model.visible && (model.followPointer || model.state != .idle || model.confirm != nil)
+        let buddyHit: CGRect? = buddyVisible ? CGRect(x: model.pose.tip.x - 8, y: model.pose.tip.y - 8, width: 44, height: 44) : nil
+        let interactive = [pill, buddyHit].compactMap { $0 }
+        // The pill/buddy takes clicks once the pointer reaches it, so drive mode
         // treats it as a window on top even while the panel lets clicks through.
-        OwnWindows.setTakingClicks(pill.map { [$0] } ?? [])
-        let overPill = pill?.contains(pointer) ?? false
-        for p in panels where p.ignoresMouseEvents == overPill {
-            p.ignoresMouseEvents = !overPill
+        OwnWindows.setTakingClicks(interactive)
+        let overInteractive = model.isDragging || interactive.contains { $0.contains(pointer) }
+        for p in panels where p.ignoresMouseEvents == overInteractive {
+            p.ignoresMouseEvents = !overInteractive
         }
     }
 }

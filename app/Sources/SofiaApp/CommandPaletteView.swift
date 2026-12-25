@@ -29,7 +29,7 @@ struct CommandPaletteView: View {
                 }
                 Spacer()
                 ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent)
-                    .frame(width: 288)
+                    .frame(width: 304)
             }
             .padding(.horizontal, 18)
             .padding(.top, 28)

@@ -63,9 +63,8 @@ struct SofiaSectionLabel: View {
     }
 }
 
-/// Attribution badge showing uppercase "POWERED BY" stacked above the true-color Simplora logo.
+/// Attribution badge showing uppercase "POWERED BY" stacked above the true-color Simplora logo with no background.
 struct PoweredBySimplora: View {
-    @Environment(\.colorScheme) private var scheme
     var body: some View {
         VStack(spacing: 4) {
             Text("POWERED BY")
@@ -79,9 +78,6 @@ struct PoweredBySimplora: View {
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
                     .frame(height: 17)
-                    .padding(.horizontal, scheme == .dark ? 8 : 0)
-                    .padding(.vertical, scheme == .dark ? 3 : 0)
-                    .background(scheme == .dark ? RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(0.94)) : nil)
             } else {
                 Text("Simplora")
                     .font(T.caption.weight(.bold))

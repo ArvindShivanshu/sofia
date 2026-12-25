@@ -36,12 +36,9 @@ struct PopoverView: View {
             HStack(alignment: .top, spacing: 16) {
                 // Left column: command input, quick actions, mode & status
                 ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
                         if let note = state.brainNote, state.status != .connected {
                             brainProblem(note)
-                        }
-                        if state.status == .connected {
-                            sending
                         }
                         if let offer = state.modelOffer {
                             modelOffer(offer)
@@ -251,17 +248,17 @@ struct PopoverView: View {
     }
 
     var quickActions: some View {
-        HStack(spacing: 6) {
-            ForEach(["Summarize screen", "Draft reply", "Find on page"], id: \.self) { prompt in
+        HStack(spacing: 8) {
+            ForEach(["Summarize", "Draft reply", "Find on page"], id: \.self) { prompt in
                 Button {
-                    state.ask(prompt)
+                    state.ask(prompt == "Summarize" ? "Summarize this screen" : prompt)
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 5) {
                         Image(systemName: "sparkles").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(P.canopy)
                         Text(prompt).font(T.caption.weight(.semibold)).foregroundStyle(P.ink2).lineLimit(1)
                     }
-                    .padding(.horizontal, 9)
-                    .frame(height: 24)
+                    .padding(.horizontal, 11)
+                    .frame(height: 26)
                     .background(Capsule().fill(P.surface))
                     .overlay(Capsule().stroke(P.hairline, lineWidth: 1))
                 }
@@ -274,12 +271,10 @@ struct PopoverView: View {
     /// shortcut that already existed), plus the instant commands.
     var talkHint: some View {
         HStack(spacing: 6) {
-            Text("Hold").font(T.caption).foregroundStyle(P.ink2)
+            Text("Hold").font(T.caption).foregroundStyle(P.ink3)
             Keycap(text: state.companion.talk.display)
-            Text("to talk from any app").font(T.caption).foregroundStyle(P.ink2)
-            Spacer(minLength: 4)
-            Text("Instant: \u{201C}scroll down\u{201D}").font(T.caption).foregroundStyle(P.ink3).lineLimit(1)
-                .help("Instant commands need no model: " + Sofia.instantExamples.joined(separator: ", "))
+            Text("to talk from any app").font(T.caption).foregroundStyle(P.ink3)
+            Spacer()
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Talk shortcut: hold \(state.companion.talk.words), from any app")
@@ -338,13 +333,9 @@ struct PopoverView: View {
     }
 
     var mode: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            liveToggle.padding(.bottom, 3)
+        VStack(alignment: .leading, spacing: 8) {
+            liveToggle.padding(.bottom, 2)
             ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent)
-            Text(BrainLaunch.provider(named: state.provider).scripted && state.mode != .guide
-                 ? "The Demo model always runs as a dry run (or Guide): it plans and clicks nothing."
-                 : state.mode.note).font(T.callout).foregroundStyle(P.ink2)
-                .animation(Theme.Motion.snappy, value: state.mode)
         }
     }
 

@@ -108,6 +108,13 @@ public final class BuddyModel: ObservableObject {
     public var pillRect: CGRect?
     public var onStop: (() -> Void)?
     public var onConfirm: ((String, Bool) -> Void)?
+    public var isDragging = false
+
+    public func dragTo(_ point: CGPoint) {
+        flight = nil
+        velocity = .zero
+        pose.tip = point
+    }
 
     var flight: Flight?
     var landing: [(Double, () -> Void)] = []
