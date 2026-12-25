@@ -158,4 +158,4 @@ make ci-python
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) · [Changelog](CHANGELOG.md)
