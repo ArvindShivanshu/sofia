@@ -22,3 +22,10 @@ import Testing
     #expect(HistoryView.detailTask(from: tasks, matching: "\t \n", selection: unrelated.id)?.id == unrelated.id)
     #expect(HistoryView.filter(tasks, matching: "draft  notes").isEmpty)
 }
+
+@Test func stepWordsLabelDryRunActionsAsSimulated() {
+    #expect(Step.words(for: "open \"WhatsApp\"") == "Opened WhatsApp")
+    #expect(Step.words(for: "open \"WhatsApp\"", dryRun: true) == "Simulated · Opened WhatsApp")
+    #expect(Step.words(for: "click 256 165 left", dryRun: true) == "Simulated · Clicked")
+    #expect(Step.words(for: "press return", dryRun: true) == "Simulated · Pressed return")
+}
