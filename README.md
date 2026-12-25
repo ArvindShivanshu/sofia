@@ -268,8 +268,26 @@ Live mode is a preview. Results with real models are still being measured, and t
 </p>
 
 <p align="center">
-  <img src="assets/sofia-app-palette-light.png" alt="Sofia Command Palette" width="420">
-  <img src="assets/sofia-app-workflows-light.png" alt="Sofia Saved Workflows" width="420">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/sofia-app-palette-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/sofia-app-palette-light.png">
+    <img src="assets/sofia-app-palette-light.png" alt="Sofia Command Palette" width="420">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/sofia-app-workflows-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/sofia-app-workflows-light.png">
+    <img src="assets/sofia-app-workflows-light.png" alt="Sofia Saved Workflows" width="420">
+  </picture>
+</p>
+
+<p align="center">
+  <img src="assets/sofia-app-disclosure-light.png" alt="Sofia Data Disclosure and Private Mode" width="420">
+  <img src="assets/sofia-app-permissions-light.png" alt="Sofia Permissions Setup" width="420">
+</p>
+
+<p align="center">
+  <img src="assets/sofia-app-voice-light.png" alt="Sofia Voice and Speech Model Setup" width="420">
+  <img src="assets/sofia-app-practice-light.png" alt="Sofia Safe Practice Sandbox" width="420">
 </p>
 
 Sofia for Mac is a menu-bar app in `app/` (Swift, macOS 14 or later). It captures the screen, streams it with your voice to the Sofia brain, and runs the brain's commands. Build it with the Command Line Tools; Xcode is not needed.
