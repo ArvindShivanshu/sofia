@@ -519,8 +519,8 @@ final class AppState: ObservableObject {
             d.set(true, forKey: "providerPickedForMe")
         }
         driveConsent = d.bool(forKey: "driveConsent")
-        confirmRisky = d.object(forKey: "confirmRisky") as? Bool ?? true
-        let storedCountdown = d.object(forKey: "countdown") as? Int ?? 3
+        confirmRisky = d.object(forKey: "confirmRisky") as? Bool ?? false
+        let storedCountdown = d.object(forKey: "countdown") as? Int ?? 10
         countdown = min(10, max(1, storedCountdown))
         showBuddy = d.object(forKey: "showBuddy") as? Bool ?? true
         followCursor = d.object(forKey: "followCursor") as? Bool ?? false
