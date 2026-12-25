@@ -5,31 +5,63 @@ import SwiftUI
 typealias P = Theme.Palette
 typealias T = Theme.Typography
 
-/// Sofia's bespoke geometric logo mark (gradient orb + orbital ring + 4-point AI spark).
+/// Smooth curved bottom-right corner tab matching the Simplora app-icon badge style.
+private struct CornerBadgeTab: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        let x0 = rect.minX, y0 = rect.minY
+        var p = Path()
+        p.move(to: CGPoint(x: x0 + w * 0.44, y: y0 + h))
+        p.addCurve(
+            to: CGPoint(x: x0 + w, y: y0 + h * 0.44),
+            control1: CGPoint(x: x0 + w * 0.60, y: y0 + h * 0.80),
+            control2: CGPoint(x: x0 + w * 0.78, y: y0 + h * 0.56)
+        )
+        p.addLine(to: CGPoint(x: x0 + w, y: y0 + h))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Sofia's bespoke geometric logo mark with the Simplora S corner tab.
 struct DropMark: View {
     var size: CGFloat = 24
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
         ZStack {
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+            shape
                 .fill(LinearGradient(colors: [P.canopyDeep, P.canopy, P.canopyHi],
                                      startPoint: .bottomLeading, endPoint: .topTrailing))
             Circle()
-                .stroke(.white.opacity(0.28), lineWidth: max(1, size * 0.055))
-                .padding(size * 0.16)
+                .stroke(.white.opacity(0.28), lineWidth: max(0.9, size * 0.048))
+                .frame(width: size * 0.54, height: size * 0.54)
+                .offset(x: -size * 0.05, y: -size * 0.05)
             SofiaSparkShape()
                 .fill(.white)
-                .frame(width: size * 0.48, height: size * 0.48)
+                .frame(width: size * 0.42, height: size * 0.42)
+                .offset(x: -size * 0.05, y: -size * 0.05)
             Circle()
-                .fill(.white.opacity(0.9))
-                .frame(width: max(2, size * 0.11), height: max(2, size * 0.11))
-                .offset(x: size * 0.22, y: -size * 0.22)
+                .fill(.white.opacity(0.92))
+                .frame(width: max(2, size * 0.095), height: max(2, size * 0.095))
+                .offset(x: size * 0.14, y: -size * 0.24)
+            // Bottom-right white curved corner tab with Simplora S
+            CornerBadgeTab()
+                .fill(LinearGradient(colors: [.white, Color(nsColor: NSColor(hex: 0xF1F5F9))],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .shadow(color: Color(nsColor: NSColor(hex: 0x0B3D91)).opacity(0.32), radius: max(1, size * 0.04), x: -size * 0.01, y: -size * 0.01)
+            SimploraMorphShape(morph: 0)
+                .fill(LinearGradient(colors: [Color(nsColor: NSColor(hex: 0x1D4ED8)), Color(nsColor: NSColor(hex: 0x0B3D91))],
+                                     startPoint: .top, endPoint: .bottom),
+                      style: FillStyle(eoFill: true))
+                .frame(width: size * 0.25, height: size * 0.25)
+                .position(x: size * 0.785, y: size * 0.785)
         }
         .frame(width: size, height: size)
+        .clipShape(shape)
         .overlay(
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .stroke(.white.opacity(0.35), lineWidth: max(0.75, size * 0.03))
+            shape.stroke(.white.opacity(0.35), lineWidth: max(0.75, size * 0.03))
         )
-        .shadow(color: P.canopy.opacity(0.32), radius: 5, y: 2)
+        .shadow(color: P.canopy.opacity(0.30), radius: 5, y: 2)
         .accessibilityHidden(true)
     }
 }

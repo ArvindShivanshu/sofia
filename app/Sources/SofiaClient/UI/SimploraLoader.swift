@@ -56,14 +56,18 @@ public struct SimploraLoader: View {
     }
 }
 
-struct SimploraMorphShape: Shape {
-    var morph: Double
-    var animatableData: Double {
+public struct SimploraMorphShape: Shape {
+    public var morph: Double
+    public var animatableData: Double {
         get { morph }
         set { morph = newValue }
     }
 
-    func path(in rect: CGRect) -> Path {
+    public init(morph: Double = 0) {
+        self.morph = morph
+    }
+
+    public func path(in rect: CGRect) -> Path {
         // Center (62, 76) inside a 156x156 normalized box
         let s = min(rect.width, rect.height) / 156.0
         let ox = rect.midX - 62.0 * s
