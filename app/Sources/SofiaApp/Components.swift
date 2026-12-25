@@ -5,17 +5,22 @@ import SwiftUI
 typealias P = Theme.Palette
 typealias T = Theme.Typography
 
-/// Smooth curved bottom-right corner tab matching the Simplora app-icon badge style.
+/// Smooth deeply-rounded bottom-right corner swoop matching the Simplora app-icon badge style.
 private struct CornerBadgeTab: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.width, h = rect.height
         let x0 = rect.minX, y0 = rect.minY
         var p = Path()
-        p.move(to: CGPoint(x: x0 + w * 0.44, y: y0 + h))
+        p.move(to: CGPoint(x: x0 + w * 0.50, y: y0 + h))
         p.addCurve(
-            to: CGPoint(x: x0 + w, y: y0 + h * 0.44),
-            control1: CGPoint(x: x0 + w * 0.60, y: y0 + h * 0.80),
-            control2: CGPoint(x: x0 + w * 0.78, y: y0 + h * 0.56)
+            to: CGPoint(x: x0 + w * 0.72, y: y0 + h * 0.68),
+            control1: CGPoint(x: x0 + w * 0.59, y: y0 + h * 0.94),
+            control2: CGPoint(x: x0 + w * 0.63, y: y0 + h * 0.75)
+        )
+        p.addCurve(
+            to: CGPoint(x: x0 + w, y: y0 + h * 0.52),
+            control1: CGPoint(x: x0 + w * 0.80, y: y0 + h * 0.61),
+            control2: CGPoint(x: x0 + w * 0.93, y: y0 + h * 0.60)
         )
         p.addLine(to: CGPoint(x: x0 + w, y: y0 + h))
         p.closeSubpath()
@@ -23,7 +28,7 @@ private struct CornerBadgeTab: Shape {
     }
 }
 
-/// Sofia's bespoke geometric logo mark with the Simplora S corner tab.
+/// Sofia's bespoke geometric logo mark (dead center) with the rounded Simplora S corner swoop.
 struct DropMark: View {
     var size: CGFloat = 24
     var body: some View {
@@ -33,28 +38,26 @@ struct DropMark: View {
                 .fill(LinearGradient(colors: [P.canopyDeep, P.canopy, P.canopyHi],
                                      startPoint: .bottomLeading, endPoint: .topTrailing))
             Circle()
-                .stroke(.white.opacity(0.28), lineWidth: max(0.9, size * 0.048))
-                .frame(width: size * 0.54, height: size * 0.54)
-                .offset(x: -size * 0.05, y: -size * 0.05)
+                .stroke(.white.opacity(0.28), lineWidth: max(1, size * 0.055))
+                .padding(size * 0.16)
             SofiaSparkShape()
                 .fill(.white)
-                .frame(width: size * 0.42, height: size * 0.42)
-                .offset(x: -size * 0.05, y: -size * 0.05)
+                .frame(width: size * 0.48, height: size * 0.48)
             Circle()
-                .fill(.white.opacity(0.92))
-                .frame(width: max(2, size * 0.095), height: max(2, size * 0.095))
-                .offset(x: size * 0.14, y: -size * 0.24)
-            // Bottom-right white curved corner tab with Simplora S
+                .fill(.white.opacity(0.9))
+                .frame(width: max(2, size * 0.11), height: max(2, size * 0.11))
+                .offset(x: size * 0.22, y: -size * 0.22)
+            // Bottom-right white rounded swoop with Simplora S
             CornerBadgeTab()
                 .fill(LinearGradient(colors: [.white, Color(nsColor: NSColor(hex: 0xF1F5F9))],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
-                .shadow(color: Color(nsColor: NSColor(hex: 0x0B3D91)).opacity(0.32), radius: max(1, size * 0.04), x: -size * 0.01, y: -size * 0.01)
+                .shadow(color: Color(nsColor: NSColor(hex: 0x06255C)).opacity(0.32), radius: max(1, size * 0.045), x: -size * 0.01, y: -size * 0.01)
             SimploraMorphShape(morph: 0)
                 .fill(LinearGradient(colors: [Color(nsColor: NSColor(hex: 0x1D4ED8)), Color(nsColor: NSColor(hex: 0x0B3D91))],
                                      startPoint: .top, endPoint: .bottom),
                       style: FillStyle(eoFill: true))
-                .frame(width: size * 0.25, height: size * 0.25)
-                .position(x: size * 0.785, y: size * 0.785)
+                .frame(width: size * 0.21, height: size * 0.21)
+                .position(x: size * 0.81, y: size * 0.81)
         }
         .frame(width: size, height: size)
         .clipShape(shape)
