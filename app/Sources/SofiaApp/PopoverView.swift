@@ -438,7 +438,7 @@ struct PopoverView: View {
     }
 
     var footer: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 10) {
             HStack(spacing: 12) {
                 Button("History", action: openHistory).buttonStyle(LinkButton())
                 Button("Workflows", action: openWorkflows).buttonStyle(LinkButton())
@@ -446,10 +446,9 @@ struct PopoverView: View {
                 Spacer()
                 Button("Quit") { NSApp.terminate(nil) }.buttonStyle(LinkButton())
             }
-            HStack {
-                PoweredBySimplora()
-                Spacer()
-            }
+            Divider().overlay(P.hairline.opacity(0.6))
+            PoweredBySimplora()
+                .padding(.top, 2)
         }
     }
 
