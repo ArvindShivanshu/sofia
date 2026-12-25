@@ -8,6 +8,8 @@ import SwiftUI
 /// user lets the model see Sofia.
 final class OverlayPanel: NSPanel {
     let displayID: CGDirectDisplayID
+    weak var buddyModel: BuddyModel?
+    private var dragOffset: CGPoint = .zero
 
     init(screen: NSScreen, displayID: CGDirectDisplayID) {
         self.displayID = displayID
@@ -35,6 +37,31 @@ final class OverlayPanel: NSPanel {
     /// answer its own question.
     override func sendEvent(_ event: NSEvent) {
         if Self.dropsInjected(event.type, event.cgEvent) { return }
+        if let m = buddyModel {
+            let ptr = Displays.pointer
+            switch event.type {
+            case .leftMouseDown:
+                let visible = m.visible && (m.followPointer || m.state != .idle || m.confirm != nil)
+                let hit = CGRect(x: m.pose.tip.x - 14, y: m.pose.tip.y - 14, width: 56, height: 56)
+                if visible && hit.contains(ptr) {
+                    m.isDragging = true
+                    dragOffset = CGPoint(x: ptr.x - m.pose.tip.x, y: ptr.y - m.pose.tip.y)
+                    return
+                }
+            case .leftMouseDragged:
+                if m.isDragging {
+                    m.dragTo(CGPoint(x: ptr.x - dragOffset.x, y: ptr.y - dragOffset.y))
+                    return
+                }
+            case .leftMouseUp:
+                if m.isDragging {
+                    m.isDragging = false
+                    return
+                }
+            default:
+                break
+            }
+        }
         super.sendEvent(event)
     }
 
@@ -107,15 +134,7 @@ struct OverlayRootView: View {
                     .scaleEffect(pose.scale, anchor: UnitPoint(x: 16 / 28, y: 16 / 28))
                     .rotationEffect(.degrees(pose.tilt), anchor: UnitPoint(x: 16 / 28, y: 16 / 28))
                     .position(x: tip.x - 3 + 14 + pose.shake, y: tip.y - 3 + 14)
-                    .contentShape(Circle().inset(by: -8))
-                    .gesture(
-                        DragGesture(minimumDistance: 1, coordinateSpace: .named("overlay"))
-                            .onChanged { v in
-                                model.isDragging = true
-                                model.dragTo(CGPoint(x: origin.x + v.location.x - 11, y: origin.y + v.location.y - 11))
-                            }
-                            .onEnded { _ in model.isDragging = false }
-                    )
+                    .allowsHitTesting(false)
                 if let b = model.bubble {
                     let flip = center.x + 24 + 240 > size.width
                     let w: CGFloat = 264, h: CGFloat = 140
@@ -307,6 +326,7 @@ public final class OverlayController {
         panels = zip(all, ids).enumerated().map { i, pair in
             let (screen, id) = pair
             let p = OverlayPanel(screen: screen, displayID: id)
+            p.buddyModel = model
             let b = CGDisplayBounds(id)
             let host = NSHostingView(rootView: OverlayRootView(model: model, origin: b.origin, size: b.size, screens: screens, index: i))
             p.contentView = host
