@@ -45,28 +45,17 @@
 
 ## Visual Tour
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/sofia-app-palette-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/sofia-app-palette-light.png">
-    <img src="assets/sofia-app-palette-light.png" alt="Sofia Command Palette" width="420">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/sofia-app-workflows-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/sofia-app-workflows-light.png">
-    <img src="assets/sofia-app-workflows-light.png" alt="Sofia Saved Workflows" width="420">
-  </picture>
-</p>
+| Command Palette | Saved Workflows |
+| :---: | :---: |
+| <img src="assets/sofia-app-palette-light.png" alt="Sofia Command Palette" width="400"> | <img src="assets/sofia-app-workflows-light.png" alt="Sofia Saved Workflows" width="400"> |
 
-<p align="center">
-  <img src="assets/sofia-app-onboarding-light.png" alt="Sofia Agent Setup" width="420">
-  <img src="assets/sofia-app-disclosure-light.png" alt="Sofia Data Disclosure and Private Mode" width="420">
-</p>
+| Agent Setup | Data Disclosure |
+| :---: | :---: |
+| <img src="assets/sofia-app-onboarding-light.png" alt="Sofia Agent Setup" width="400"> | <img src="assets/sofia-app-disclosure-light.png" alt="Sofia Data Disclosure and Private Mode" width="400"> |
 
-<p align="center">
-  <img src="assets/sofia-app-permissions-light.png" alt="Sofia Permissions Setup" width="420">
-  <img src="assets/sofia-app-voice-light.png" alt="Sofia Voice Setup" width="420">
-</p>
+| Permissions | Voice & Replies |
+| :---: | :---: |
+| <img src="assets/sofia-app-permissions-light.png" alt="Sofia Permissions Setup" width="400"> | <img src="assets/sofia-app-voice-light.png" alt="Sofia Voice Setup" width="400"> |
 
 ---
 

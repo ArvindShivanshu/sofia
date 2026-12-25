@@ -35,34 +35,24 @@ struct PopoverView: View {
 
             HStack(alignment: .top, spacing: 16) {
                 // Left column: command input, quick actions, mode & status
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        if let note = state.brainNote, state.status != .connected {
-                            brainProblem(note)
-                        }
-                        if let offer = state.modelOffer {
-                            modelOffer(offer)
-                        }
-                        askField
-                        quickActions
-                        talkHint
-                        if let note = state.talkMovedNote ?? state.shortcutNote {
-                            shortcutNotice(note, dismissable: state.talkMovedNote != nil)
-                        }
-                        if let note = state.updateNote {
-                            updateNotice(note)
-                        }
-                        Divider().overlay(P.hairline).padding(.vertical, 2)
-                        mode
+                Group {
+                    if isStatic {
+                        leftColumn
+                    } else {
+                        ScrollView(.vertical, showsIndicators: false) { leftColumn }
                     }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
                 .frame(width: 334, alignment: .topLeading)
 
                 // Right column: live execution, answer card & recent tasks
-                ScrollView(.vertical, showsIndicators: true) {
-                    activity
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                Group {
+                    if isStatic {
+                        activity.frame(maxWidth: .infinity, alignment: .topLeading)
+                    } else {
+                        ScrollView(.vertical, showsIndicators: true) {
+                            activity.frame(maxWidth: .infinity, alignment: .topLeading)
+                        }
+                    }
                 }
                 .frame(width: 278, alignment: .topLeading)
             }
@@ -75,6 +65,29 @@ struct PopoverView: View {
         }
         .frame(width: 660, height: min(440, maximumHeight ?? 440))
         .background(P.surfaceSunken.opacity(Theme.Accessibility.reduceTransparency ? 1 : 0))
+    }
+
+    private var leftColumn: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let note = state.brainNote, state.status != .connected {
+                brainProblem(note)
+            }
+            if let offer = state.modelOffer {
+                modelOffer(offer)
+            }
+            askField
+            quickActions
+            talkHint
+            if let note = state.talkMovedNote ?? state.shortcutNote {
+                shortcutNotice(note, dismissable: state.talkMovedNote != nil)
+            }
+            if let note = state.updateNote {
+                updateNotice(note)
+            }
+            Divider().overlay(P.hairline).padding(.vertical, 2)
+            mode
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private var activity: some View {
