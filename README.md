@@ -31,6 +31,35 @@ Sofia is a voice and screen agent for Mac, Windows and Linux (Windows and Linux 
 > - Code: [https://github.com/ArvindShivanshu/sofia](https://github.com/ArvindShivanshu/sofia). Downloads: only from its [Releases page](https://github.com/ArvindShivanshu/sofia/releases).
 > - Not ours: sofia.site, sofia.sh and look-alike repos. Do not download from them or trust them.
 
+
+## All UI Screenshots
+<p align="center"><img src="assets/screenshots/sofia-icon-512.png" alt="Sofia App Icon" width="120"></p>
+<details>
+<summary>View all 37 Sofia UI screenshots (Light & Dark modes)</summary>
+
+| Screen | Light | Dark |
+| :--- | :---: | :---: |
+| **1 Agent Chatgpt** | <img src="assets/screenshots/1-agent-chatgpt-light.png" width="320"> | <img src="assets/screenshots/1-agent-chatgpt-dark.png" width="320"> |
+| **1 Agent Checking** | <img src="assets/screenshots/1-agent-checking-light.png" width="320"> | <img src="assets/screenshots/1-agent-checking-dark.png" width="320"> |
+| **1 Agent** | <img src="assets/screenshots/1-agent-light.png" width="320"> | <img src="assets/screenshots/1-agent-dark.png" width="320"> |
+| **1 Agent Manual** | <img src="assets/screenshots/1-agent-manual-light.png" width="320"> | <img src="assets/screenshots/1-agent-manual-dark.png" width="320"> |
+| **1 Share** | <img src="assets/screenshots/1-share-light.png" width="320"> | <img src="assets/screenshots/1-share-dark.png" width="320"> |
+| **1 Share Private** | <img src="assets/screenshots/1-share-private-light.png" width="320"> | <img src="assets/screenshots/1-share-private-dark.png" width="320"> |
+| **2 Permissions All** | <img src="assets/screenshots/2-permissions-all-light.png" width="320"> | <img src="assets/screenshots/2-permissions-all-dark.png" width="320"> |
+| **2 Permissions** | <img src="assets/screenshots/2-permissions-light.png" width="320"> | <img src="assets/screenshots/2-permissions-dark.png" width="320"> |
+| **2 Permissions None** | <img src="assets/screenshots/2-permissions-none-light.png" width="320"> | <img src="assets/screenshots/2-permissions-none-dark.png" width="320"> |
+| **3 Voice** | <img src="assets/screenshots/3-voice-light.png" width="320"> | <img src="assets/screenshots/3-voice-dark.png" width="320"> |
+| **3 Voice Downloading** | <img src="assets/screenshots/3-voice-downloading-light.png" width="320"> | <img src="assets/screenshots/3-voice-downloading-dark.png" width="320"> |
+| **3 Voice Ready** | <img src="assets/screenshots/3-voice-ready-light.png" width="320"> | <img src="assets/screenshots/3-voice-ready-dark.png" width="320"> |
+| **4 Practice** | <img src="assets/screenshots/4-practice-light.png" width="320"> | <img src="assets/screenshots/4-practice-dark.png" width="320"> |
+| **4 Practice Done** | <img src="assets/screenshots/4-practice-done-light.png" width="320"> | <img src="assets/screenshots/4-practice-done-dark.png" width="320"> |
+| **4 Practice Typing** | <img src="assets/screenshots/4-practice-typing-light.png" width="320"> | <img src="assets/screenshots/4-practice-typing-dark.png" width="320"> |
+| **App Palette** | <img src="assets/screenshots/app-palette-light.png" width="320"> | <img src="assets/screenshots/app-palette-dark.png" width="320"> |
+| **App Popover** | <img src="assets/screenshots/app-popover-light.png" width="320"> | <img src="assets/screenshots/app-popover-dark.png" width="320"> |
+| **App Workflows** | <img src="assets/screenshots/app-workflows-light.png" width="320"> | <img src="assets/screenshots/app-workflows-dark.png" width="320"> |
+
+</details>
+
 ## Install
 
 > **Security, official downloads:** the only official downloads are the release assets at [https://github.com/ArvindShivanshu/sofia/releases](https://github.com/ArvindShivanshu/sofia/releases), the one-line installer from [https://simplora.in/sofia](https://simplora.in/sofia/) (the `install.sh` command below) or [simplora.in](https://simplora.in), and the other install commands in this README. Other repos or sites that use the Sofia name are not maintained by us. Every release file is built in CI and comes with `SHA256SUMS` and an SBOM: check each download against the release's `SHA256SUMS` before you install it ([how](#check-a-download)). Copies of this README elsewhere may point to other files: report a look-alike repo or site in [an issue](https://github.com/ArvindShivanshu/sofia/issues).
