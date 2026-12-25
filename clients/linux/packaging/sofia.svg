@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="sofia-bg" x1="16" y1="112" x2="112" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B3D91"/>
+      <stop offset="55%" stop-color="#1A6BFF"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="32" fill="url(#sofia-bg)"/>
+  <circle cx="64" cy="64" r="36" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="4"/>
+  <path d="M64 34 C67 52, 76 61, 94 64 C76 67, 67 76, 64 94 C61 76, 52 67, 34 64 C52 61, 61 52, 64 34 Z" fill="#FFFFFF"/>
+  <circle cx="88" cy="40" r="5.5" fill="#FFFFFF" fill-opacity="0.92"/>
+</svg>
