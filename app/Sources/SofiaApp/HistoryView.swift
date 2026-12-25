@@ -64,7 +64,17 @@ struct HistoryView: View {
         HStack(spacing: 8) {
             StepGlyph(status: t.state == "active" ? .active : t.landed ? .done : .failed)
             VStack(alignment: .leading, spacing: 1) {
-                Text(t.title).font(T.body).lineLimit(1)
+                HStack(spacing: 5) {
+                    Text(t.title).font(T.body).lineLimit(1)
+                    if t.mode == "dry-run" {
+                        Text("Simulated")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(P.canopy)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(P.canopySoft))
+                    }
+                }
                 Text(t.started.formatted(date: .omitted, time: .shortened)).font(T.caption).foregroundStyle(P.ink3)
             }
             Spacer()
@@ -103,7 +113,17 @@ struct HistoryView: View {
             VStack(alignment: .leading, spacing: 14) {
                 summaryDashboard
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(t.title).font(T.title).foregroundStyle(P.ink)
+                    HStack(spacing: 8) {
+                        Text(t.title).font(T.title).foregroundStyle(P.ink)
+                        if t.mode == "dry-run" {
+                            Text("Simulated")
+                                .font(T.caption.weight(.semibold))
+                                .foregroundStyle(P.canopy)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(P.canopySoft))
+                        }
+                    }
                     Text(meta(t, waited: waited)).font(T.caption).foregroundStyle(P.ink2)
                 }
                 if !t.notes.isEmpty {
