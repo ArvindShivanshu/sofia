@@ -69,3 +69,32 @@ def test_every_live_tool_call_is_logged_without_its_arguments(capsys):
     assert "live tool act: ok (" in out
     assert 'live tool act: error: type "..." (denied: background mode)' in out
     assert "Notes" not in out and "secret words" not in out  # no argument, no typed text
+
+
+def test_failed_lookups_and_escaped_quotes_do_not_log_private_text(capsys):
+    @contextmanager
+    def live_turn():
+        yield True
+
+    act = AsyncMock(return_value=[r'type "Say \"private words\" now" (error: no_target_app)'])
+    session = SimpleNamespace(ring=FrameRing(), clock=SessionClock(), live_act=act, live_turn=live_turn)
+    agent = LiveAgent(session, FakeLiveBackend(), SimpleNamespace(find=AsyncMock(return_value=None)), None)
+
+    async def run():
+        for i, line in enumerate(['click "private target"', r'type "Say \"private words\" now"']):
+            await agent._tool(LiveEvent("tool_call", name="act", call_id=str(i), args={"lines": [line]}))
+
+    asyncio.run(run())
+    out = capsys.readouterr().out
+    assert "could not find" in out and "no_target_app" in out
+    assert "private" not in out
+
+
+def test_live_prompt_and_vad_guard_against_hallucinations():
+    from sofia.live.gemini import GeminiLiveBackend
+
+    assert "Always respond in English" in LIVE_PROMPT
+    assert "stay completely silent" in LIVE_PROMPT
+    assert "Never claim an action succeeded" in LIVE_PROMPT
+    backend = GeminiLiveBackend(api_key="test-key")
+    assert backend.config.silence_duration_ms == 900
