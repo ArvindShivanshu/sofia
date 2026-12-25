@@ -2,7 +2,7 @@ import SofiaClient
 import SofiaCore
 import SwiftUI
 
-/// Menu-bar popover: ask, pick a mode, watch the steps. Width 360.
+/// Desktop command window / popover: 660 pt wide two-column layout.
 struct PopoverView: View {
     @ObservedObject var state: AppState
     var openSettings: () -> Void = {}
@@ -29,58 +29,71 @@ struct PopoverView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 10)
-            if let note = state.brainNote, state.status != .connected {
-                brainProblem(note).padding(.horizontal, 14).padding(.bottom, 10)
-            }
-            if state.status == .connected {
-                sending.padding(.horizontal, 14).padding(.bottom, 10)
-            }
-            if let offer = state.modelOffer {
-                modelOffer(offer).padding(.horizontal, 14).padding(.bottom, 10)
-            }
-            askField.padding(.horizontal, 14)
-            quickActions.padding(.horizontal, 14).padding(.top, 8)
-            talkHint.padding(.horizontal, 14).padding(.top, 6)
-            if let note = state.talkMovedNote ?? state.shortcutNote {
-                shortcutNotice(note, dismissable: state.talkMovedNote != nil).padding(.horizontal, 14).padding(.top, 6)
-            }
-            if let note = state.updateNote {
-                updateNotice(note).padding(.horizontal, 14).padding(.top, 6)
-            }
-            mode.padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 12)
-            if maximumHeight != nil {
-                // Its natural height until the screen runs out; then only the
-                // answer, the steps and Recent scroll, and the controls stay.
-                ScrollView {
-                    activity.onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { activityHeight = $0 }
-                }
-                .frame(idealHeight: activityHeight, maxHeight: activityHeight)
-                .scrollBounceBehavior(.basedOnSize)
-            } else {
-                activity
-            }
+            header.padding(.horizontal, 16).padding(.vertical, 12)
+                .background(P.surface)
             Divider().overlay(P.hairline)
-            footer.padding(.horizontal, 14).padding(.vertical, 9)
+
+            HStack(alignment: .top, spacing: 16) {
+                // Left column: command input, quick actions, mode & status
+                VStack(alignment: .leading, spacing: 10) {
+                    if let note = state.brainNote, state.status != .connected {
+                        brainProblem(note)
+                    }
+                    if state.status == .connected {
+                        sending
+                    }
+                    if let offer = state.modelOffer {
+                        modelOffer(offer)
+                    }
+                    askField
+                    quickActions
+                    talkHint
+                    if let note = state.talkMovedNote ?? state.shortcutNote {
+                        shortcutNotice(note, dismissable: state.talkMovedNote != nil)
+                    }
+                    if let note = state.updateNote {
+                        updateNotice(note)
+                    }
+                    Divider().overlay(P.hairline).padding(.vertical, 2)
+                    mode
+                }
+                .frame(width: 334, alignment: .topLeading)
+
+                // Right column: live execution, answer card & recent tasks
+                VStack(alignment: .leading, spacing: 0) {
+                    if maximumHeight != nil {
+                        ScrollView {
+                            activity.onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { activityHeight = $0 }
+                        }
+                        .frame(idealHeight: activityHeight, maxHeight: activityHeight)
+                        .scrollBounceBehavior(.basedOnSize)
+                    } else {
+                        activity
+                    }
+                }
+                .frame(width: 278, alignment: .topLeading)
+            }
+            .padding(16)
+
+            Divider().overlay(P.hairline)
+            footer.padding(.horizontal, 16).padding(.vertical, 10)
+                .background(P.surface)
         }
-        .frame(width: 372)
+        .frame(width: 660)
         .frame(maxHeight: maximumHeight)
         .fixedSize(horizontal: false, vertical: true)
         .background(P.surfaceSunken.opacity(Theme.Accessibility.reduceTransparency ? 1 : 0))
     }
 
     private var activity: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 12) {
             if let a = state.answer {
-                Divider().overlay(P.hairline)
-                answerCard(a).padding(14)
+                answerCard(a)
             }
             if let t = state.current {
-                Divider().overlay(P.hairline)
-                now(t).padding(14)
+                now(t)
             }
-            Divider().overlay(P.hairline)
-            recent.padding(14)
+            recent
         }
     }
 
@@ -450,17 +463,16 @@ struct PopoverView: View {
     }
 
     var footer: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 12) {
+        HStack(spacing: 14) {
+            HStack(spacing: 14) {
                 Button("History", action: openHistory).buttonStyle(LinkButton())
                 Button("Workflows", action: openWorkflows).buttonStyle(LinkButton())
                 Button("Settings", action: openSettings).buttonStyle(LinkButton())
-                Spacer()
-                Button("Quit") { NSApp.terminate(nil) }.buttonStyle(LinkButton())
             }
-            Divider().overlay(P.hairline.opacity(0.6))
+            Spacer()
             PoweredBySimplora()
-                .padding(.top, 2)
+            Spacer()
+            Button("Quit") { NSApp.terminate(nil) }.buttonStyle(LinkButton())
         }
     }
 

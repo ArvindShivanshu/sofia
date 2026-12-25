@@ -63,30 +63,31 @@ struct SofiaSectionLabel: View {
     }
 }
 
-/// Attribution badge showing uppercase "POWERED BY" stacked above the Simplora logo.
+/// Attribution badge showing uppercase "POWERED BY" stacked above the true-color Simplora logo.
 struct PoweredBySimplora: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
-        VStack(spacing: 5) {
+        VStack(spacing: 4) {
             Text("POWERED BY")
-                .font(.system(size: 9.5, weight: .semibold))
+                .font(.system(size: 9, weight: .semibold))
                 .tracking(1.6)
-                .foregroundStyle(P.ink3.opacity(0.85))
+                .foregroundStyle(P.ink3.opacity(0.9))
             if let img = Theme.simploraLogo {
                 Image(nsImage: img)
-                    .renderingMode(.template)
+                    .renderingMode(.original)
                     .resizable()
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
                     .frame(height: 17)
-                    .foregroundStyle(scheme == .dark ? Color(nsColor: NSColor(hex: 0x94A3B8)) : Color(nsColor: NSColor(hex: 0x5B7399)))
+                    .padding(.horizontal, scheme == .dark ? 8 : 0)
+                    .padding(.vertical, scheme == .dark ? 3 : 0)
+                    .background(scheme == .dark ? RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(0.94)) : nil)
             } else {
                 Text("Simplora")
                     .font(T.caption.weight(.bold))
-                    .foregroundStyle(scheme == .dark ? Color(nsColor: NSColor(hex: 0x94A3B8)) : Color(nsColor: NSColor(hex: 0x5B7399)))
+                    .foregroundStyle(Color(nsColor: NSColor(hex: 0x043068)))
             }
         }
-        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Powered by Simplora")
     }
