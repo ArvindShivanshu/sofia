@@ -2,7 +2,7 @@ import SofiaClient
 import SofiaCore
 import SwiftUI
 
-/// Spotlight-style frosted-glass command launcher for Sofia (620 x 400).
+/// Spotlight-style frosted-glass command launcher for Sofia (680 x 472).
 struct CommandPaletteView: View {
     @ObservedObject var state: AppState
     var dismiss: () -> Void = {}
@@ -29,9 +29,11 @@ struct CommandPaletteView: View {
                 }
                 Spacer()
                 ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent)
-                    .frame(width: 240)
+                    .frame(width: 288)
             }
-            .padding(18)
+            .padding(.horizontal, 18)
+            .padding(.top, 28)
+            .padding(.bottom, 14)
 
             Divider().overlay(P.hairline)
 
@@ -113,7 +115,7 @@ struct CommandPaletteView: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
         }
-        .frame(width: 620, height: 420)
+        .frame(width: 680, height: 472)
         .background(P.surfaceSunken)
         .onAppear { focused = true }
     }

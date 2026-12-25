@@ -28,23 +28,23 @@ import Testing
     let window = NSWindow(contentViewController: host)
     defer { window.orderOut(nil) }
 
-    func scrollView(in view: NSView) -> NSScrollView? {
-        if let scroll = view as? NSScrollView { return scroll }
-        for child in view.subviews {
-            if let scroll = scrollView(in: child) { return scroll }
-        }
-        return nil
+    // Fixed desktop rectangular window keeps a steady 660x440 size across state changes.
+    func allScrollViews(in view: NSView) -> [NSScrollView] {
+        var out: [NSScrollView] = []
+        if let scroll = view as? NSScrollView { out.append(scroll) }
+        for child in view.subviews { out.append(contentsOf: allScrollViews(in: child)) }
+        return out
     }
 
-    // SwiftUI reports the measured activity height on a later layout pass.
     func settle(overflow: Bool) async throws -> CGSize {
         for _ in 0..<200 {
             host.view.layoutSubtreeIfNeeded()
             let size = host.sizeThatFits(in: CGSize(width: 660, height: limit))
-            if let scroll = scrollView(in: host.view), let doc = scroll.documentView,
-               scroll.contentSize.height > 0, doc.frame.height >= scroll.contentSize.height,
+            let scrolls = allScrollViews(in: host.view)
+            if let scroll = scrolls.last, let doc = scroll.documentView,
+               scroll.contentSize.height > 0,
                (doc.frame.height > scroll.contentSize.height) == overflow,
-               (size.height == limit) == overflow {
+               size.height == 440 {
                 return size
             }
             try await Task.sleep(for: .milliseconds(10))
@@ -54,13 +54,13 @@ import Testing
     }
 
     let idle = try await settle(overflow: false)
-    #expect(idle.width == 660 && idle.height < limit)
+    #expect(idle.width == 660 && idle.height == 440)
     var task = TaskRecord(id: "1", title: "Test", state: "active", started: Date(), mode: "background")
     task.steps = (1...60).map { Step(id: String($0), line: "test", text: "Step \($0)", status: .done) }
     state.tasks = [task]
     let tall = try await settle(overflow: true)
-    #expect(tall.height == limit, "never taller than the screen allows")
-    let scroll = try #require(scrollView(in: host.view))
+    #expect(tall.height == 440, "keeps fixed rectangular height")
+    let scroll = try #require(allScrollViews(in: host.view).last)
     let document = try #require(scroll.documentView)
     document.scrollToVisible(CGRect(x: 0, y: document.frame.maxY - 1, width: 1, height: 1))
     #expect(scroll.documentVisibleRect.maxY >= document.frame.maxY - 1, "the last step is reachable")

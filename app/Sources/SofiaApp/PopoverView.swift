@@ -35,53 +35,48 @@ struct PopoverView: View {
 
             HStack(alignment: .top, spacing: 16) {
                 // Left column: command input, quick actions, mode & status
-                VStack(alignment: .leading, spacing: 10) {
-                    if let note = state.brainNote, state.status != .connected {
-                        brainProblem(note)
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        if let note = state.brainNote, state.status != .connected {
+                            brainProblem(note)
+                        }
+                        if state.status == .connected {
+                            sending
+                        }
+                        if let offer = state.modelOffer {
+                            modelOffer(offer)
+                        }
+                        askField
+                        quickActions
+                        talkHint
+                        if let note = state.talkMovedNote ?? state.shortcutNote {
+                            shortcutNotice(note, dismissable: state.talkMovedNote != nil)
+                        }
+                        if let note = state.updateNote {
+                            updateNotice(note)
+                        }
+                        Divider().overlay(P.hairline).padding(.vertical, 2)
+                        mode
                     }
-                    if state.status == .connected {
-                        sending
-                    }
-                    if let offer = state.modelOffer {
-                        modelOffer(offer)
-                    }
-                    askField
-                    quickActions
-                    talkHint
-                    if let note = state.talkMovedNote ?? state.shortcutNote {
-                        shortcutNotice(note, dismissable: state.talkMovedNote != nil)
-                    }
-                    if let note = state.updateNote {
-                        updateNotice(note)
-                    }
-                    Divider().overlay(P.hairline).padding(.vertical, 2)
-                    mode
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
                 .frame(width: 334, alignment: .topLeading)
 
                 // Right column: live execution, answer card & recent tasks
-                VStack(alignment: .leading, spacing: 0) {
-                    if maximumHeight != nil {
-                        ScrollView {
-                            activity.onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { activityHeight = $0 }
-                        }
-                        .frame(idealHeight: activityHeight, maxHeight: activityHeight)
-                        .scrollBounceBehavior(.basedOnSize)
-                    } else {
-                        activity
-                    }
+                ScrollView(.vertical, showsIndicators: true) {
+                    activity
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
                 .frame(width: 278, alignment: .topLeading)
             }
             .padding(16)
+            .frame(maxHeight: .infinity, alignment: .top)
 
             Divider().overlay(P.hairline)
             footer.padding(.horizontal, 16).padding(.vertical, 10)
                 .background(P.surface)
         }
-        .frame(width: 660)
-        .frame(maxHeight: maximumHeight)
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 660, height: min(440, maximumHeight ?? 440))
         .background(P.surfaceSunken.opacity(Theme.Accessibility.reduceTransparency ? 1 : 0))
     }
 
