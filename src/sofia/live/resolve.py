@@ -163,6 +163,10 @@ def match_ax(target: str, candidates: list[dict], threshold: float = 0.5) -> tup
         if t in ROLE_WORDS:
             roles = (roles or set()) | ROLE_WORDS[t]
     content = [t for t in toks if t not in STOP and t not in ORDINALS and t not in ROLE_WORDS]
+    # "Open the second result" uses a verb, but "the Open button" names
+    # a specific control. A role-only match could otherwise pick Cancel.
+    if not content and "open" in toks:
+        content = ["open"]
     scored = [(score_candidate(content, roles, c), c) for c in candidates]
     scored = [(s, c) for s, c in scored if s > 0]
     if not scored:
@@ -314,8 +318,13 @@ class Resolver:
         a = answers[0] if answers else None
         if a is None or not a.choice or a.choice == "none of these":
             return None
-        p = (a.probabilities or {}).get(a.choice, a.confidence if a.confidence is not None else 1.0)
-        if p is not None and p < 0.4:
+        probabilities = a.probabilities or {}
+        p = probabilities.get(a.choice, a.confidence if a.confidence is not None else 1.0)
+        if p is None or not 0.4 <= p <= 1:
+            return None
+        # The local chooser can return the first option on a tie, including
+        # a single unrelated control tied with "none of these".
+        if any(score >= p for option, score in probabilities.items() if option != a.choice):
             return None
         return usable[options.index(a.choice)] if a.choice in options else None
 

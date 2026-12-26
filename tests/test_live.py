@@ -12,6 +12,8 @@ import pytest
 from PIL import Image
 
 from sofia.config import Config
+from sofia.decide.base import Answer
+from sofia.decide.local import LocalDecider
 from sofia.elements import ElementStore
 from sofia.live import Resolver, make_backend, match_ax
 from sofia.live.agent import QUEUED_AFTER_DENY, LiveAgent, act_failed, voiced
@@ -726,6 +728,31 @@ def test_draw_tool_draws_at_found_targets_and_never_acts():
     assert not click["ok"] and "not a draw line" in click["error"]
     assert not boxed["ok"] and "not drawn" in boxed["done"][0]
     assert not acted
+
+
+def test_live_check_needs_a_fresh_frame_and_a_decisive_answer():
+    async def run():
+        s, _ = local_session()
+        agent = LiveAgent(s, FakeLiveBackend(), None, LocalDecider())
+        # The offline checker cannot verify an image and returns 0.5.
+        assert not (await agent.tool_check("Did the search work?"))["ok"]
+        agent.decider = Mock(decide=AsyncMock(return_value=[Answer("check", "predicate", probability=0.9)]))
+        async with agent.act_lock:
+            check = asyncio.create_task(agent.tool_check("Did the search work?"))
+            await asyncio.sleep(0)
+            assert not check.done()
+            agent.last_act_t = s.clock.now()
+        result = await check
+        assert not result["ok"] and "frame" in result["error"]
+        agent.decider.decide.assert_not_awaited()
+        fresh = s.ring.push(Frame(jpeg(), 1280, 831, s.clock.now()))
+        assert (await agent.tool_check("Did the search work?"))["answer"] == "yes"
+        assert agent.decider.decide.await_args.kwargs["images"] == [fresh]
+        s.frames_held = ("capture paused", s.clock.now())
+        assert not (await agent.tool_check("Did the search work?"))["ok"]
+        agent.decider.decide.assert_awaited_once()
+
+    asyncio.run(run())
 
 
 def test_frame_pacing_fast_when_speaking_slow_when_idle():

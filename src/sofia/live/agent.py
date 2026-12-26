@@ -48,12 +48,12 @@ Tools:
 - act(lines): run Sofia command lines in order, one per item:
     click @"target"    double @"target"    move @"target"    scroll @"target" 0 5
     type "text"        press enter         press {"ctrl" if sys.platform == "win32" else "cmd"}+a       wait 300
-  @"target" is a short description of a visible element ("search field", "Search button", "second result"); Sofia locates it. A ref from find (@t1) also works. Never write pixel coordinates.
+  @"target" is a short description of a visible element ("search field", "Search button", "second result"); Sofia locates it. A ref from find (@t1) also works until the screen changes. On stale_target, find the target again. Never write pixel coordinates.
   To fill a field: click @"the field", then type "text", then press enter if it should submit.{
     ""
     if sys.platform == "win32"
     else '''
-  To launch an app or bring it to the front: open "App Name" (open "Notes"). Never press cmd+space or cmd+tab: app search and the app switcher are refused in Background mode.'''
+  To launch an app or bring it to the front: open "App Name" (open "Notes"). If a shortcut fails with no_target_app, open the intended app first. Never press cmd+space or cmd+tab: app search and the app switcher are refused in Background mode.'''
 }
 - find(target): check whether an element exists and where; returns a ref like t1.
 - check(question): yes/no question about the current screen, answered by a fast verifier. Use it to confirm an outcome instead of guessing.
@@ -141,6 +141,10 @@ TOOLS = [
 
 _VERB = re.compile(r"^\s*(?:[-*•>]+\s*|\d+[.)]\s+|`+)?([A-Za-z_]+)\b")
 REF = re.compile(r'(?:(?<=^)|(?<=[\s(,]))@(?:"([^"]+)"|\'([^\']+)\'|(t\d+)\b)')
+_QUOTED_POINTER = re.compile(r"""^((?:click|double|move)\s+)("[^"]+"|'[^']+')$""", re.IGNORECASE)
+# Lookup failures use repr(target), while command failures quote the line.
+# A backslash-escaped quote inside either form does not end the argument.
+_LOG_QUOTED = re.compile(r"""(?<!\w)'(?:[^'\\]|\\.)*(?:'|$)|"(?:[^"\\]|\\.)*(?:"|$)""", re.DOTALL)
 # Lines whose @"target" / @tN become coordinates: pointer actions, and
 # Guide's `point` (it shows a place, never acts), whose target is only the
 # word right after it: `point "instruction"` is text and stays verbatim.
@@ -322,6 +326,8 @@ class LiveAgent:
         self.trace: list[dict[str, Any]] = []
         self.metrics = LiveMetrics()
         self.refs: dict[str, Found] = {}
+        self._ref_serial = 0
+        self._ref_changes: int | None = None
         self.tasks: set[asyncio.Task] = set()
         self._tool_tasks: dict[str, asyncio.Task] = {}
         self._cancelled_calls: set[str] = set()
@@ -676,7 +682,7 @@ class LiveAgent:
         # The brain console (brain.log) shows each Live tool call and how it
         # ended (public #1359): never its arguments, which can hold typed text.
         # An error can quote the line (`type "..." (denied: ...)`): quoted text is left out.
-        err = re.sub(r'"[^"]*"', '"..."', str(result.get("error", "")))[:160]
+        err = _LOG_QUOTED.sub('"..."', str(result.get("error", "")))[:160]
         outcome = "ok" if result.get("ok", True) else f"error: {err}"
         print(f"live tool {ev.name}: {outcome} ({round((done - t0) * 1000)} ms)", flush=True)
         await self._reply(ev, result)
@@ -691,15 +697,26 @@ class LiveAgent:
         except Exception as exc:
             self.metrics.errors.append(f"tool reply: {exc}"[:200])
 
+    def _current_refs(self) -> dict[str, Found]:
+        # A different control can occupy the same pixel after a screen
+        # change. Expire the raw-coordinate allowance along with the refs.
+        changes = self.s.ring.changes
+        if changes != self._ref_changes:
+            self.refs.clear()
+            self._ref_changes = changes
+        return self.refs
+
     def _ref(self, found: Found) -> str:
-        key = f"t{len(self.refs) + 1}"
-        self.refs[key] = found
+        self._ref_serial += 1  # An old ref must never name a new target.
+        key = f"t{self._ref_serial}"
+        self._current_refs()[key] = found
         return key
 
     async def tool_find(self, target: str = "") -> dict:
         f = await self.resolver.find(target, wait_s=0.6)
         if f is None:
             return {"ok": True, "found": False, "target": target}
+        ref = self._ref(f)
         await self.s.emit(
             "ink.draw",
             shape="circle",
@@ -707,10 +724,13 @@ class LiveAgent:
             color="#4285ff",
             ttl_ms=900,
         )
-        return {"ok": True, "found": True, "ref": self._ref(f), "label": f.label, "via": f.via}
+        return {"ok": True, "found": True, "ref": ref, "label": f.label, "via": f.via}
 
     async def _resolve_line(self, line: str) -> tuple[str | None, str | None]:
         """Replace @"target" / @tN with coordinates. Returns (line, error)."""
+        # Live models sometimes omit @ on a single quoted target. Keep
+        # the same lookup, bounds checks and safety gate as an explicit ref.
+        line = _QUOTED_POINTER.sub(r"\1@\2", line)
         m_verb = _VERB.match(line)
         verb = VERB_ALIASES.get(m_verb.group(1).lower(), m_verb.group(1).lower()) if m_verb else ""
         resolved = line
@@ -729,9 +749,9 @@ class LiveAgent:
                         return None, f"could not find {desc!r} on screen"
                     self._ref(f)
                 else:
-                    f = self.refs.get(m.group(3))
+                    f = self._current_refs().get(m.group(3))
                     if f is None:
-                        return None, f"unknown ref {m.group(3)}"
+                        return None, f"unknown ref {m.group(3)}; find the target again"
                 parts.append(f"{f.x} {f.y}")
                 pos = m.end()
             parts.append(resolved[pos:])
@@ -750,7 +770,8 @@ class LiveAgent:
             )
             for x, y in pts:
                 near = any(
-                    abs(f.x - x) <= RAW_TOLERANCE_PX and abs(f.y - y) <= RAW_TOLERANCE_PX for f in self.refs.values()
+                    abs(f.x - x) <= RAW_TOLERANCE_PX and abs(f.y - y) <= RAW_TOLERANCE_PX
+                    for f in self._current_refs().values()
                 )
                 if not near:
                     return None, f'{line!r}: use @"description" or a find ref, not raw coordinates'
@@ -793,6 +814,8 @@ class LiveAgent:
                     done.append(status)
                     self.last_act_t = self.s.clock.now()
                     if act_failed(status):
+                        if _trailing_group(status) == "error: stale_target":
+                            self.refs.clear()
                         if act_denied(status):
                             self.denials += 1
                         return {"ok": False, "done": done, "error": status}
@@ -814,15 +837,23 @@ class LiveAgent:
         ready: list[str] = []
         for line in lines:
             line = line.strip()
-            while m := REF.search(line):
+            while True:
+                p = parse_line(line, width=frame.width if frame else None, height=frame.height if frame else None)
+                # Once the geometry parses, remaining @tokens are labels or
+                # drawing ids (including erase @t1). The answer shorthand
+                # accepts arbitrary prose, even an unresolved leading ref.
+                if isinstance(p, Command) and not (p.verb == "answer" and re.match(r"answer\s+@", line, re.I)):
+                    break
+                m = REF.search(line)
+                if not m:
+                    break
                 desc = m.group(1) or m.group(2)
-                f = await self.resolver.find(desc) if desc else self.refs.get(m.group(3))
+                f = await self.resolver.find(desc) if desc else self._current_refs().get(m.group(3))
                 if f is None:
                     return {"ok": False, "error": f"could not find {desc or m.group(3)!r} on screen"}
                 if desc:
                     self._ref(f)
                 line = line[: m.start()] + f"{f.x} {f.y}" + line[m.end() :]
-            p = parse_line(line, width=frame.width if frame else None, height=frame.height if frame else None)
             if not isinstance(p, Command) or p.verb not in draw.ALL_DRAW_VERBS:
                 reason = p.reason if isinstance(p, Rejected) else "not a draw line"
                 return {"ok": False, "error": f"{line!r}: {reason}"}
@@ -836,24 +867,28 @@ class LiveAgent:
             out = await self.s.live_act(ready)
             if any(act_denied(o) for o in out):
                 self.denials += 1
-        failed = any(o.startswith("busy") or "denied" in o or "error" in o or "not drawn" in o for o in out)
+        failed = len(out) != len(ready) or any(act_failed(o) for o in out)
         return {"ok": not failed, "done": out}
 
     async def tool_check(self, question: str = "") -> dict:
-        if self.last_act_t is not None:
-            # look at a frame taken after the last action
-            await self.s.ring.wait_for(lambda f: f.t > self.last_act_t + 0.15, timeout=1.2)
-        frame = self.s.ring.newest()
-        if frame is None:
-            return {"ok": False, "error": "no screen frame"}
+        # An act and its check can arrive in the same model response.
+        # Wait for that act to finish before looking for its result.
+        async with self.act_lock:
+            if self.last_act_t is not None:
+                after = self.last_act_t + 0.15
+                if await self.s.ring.wait_for(lambda f: f.t > after, timeout=1.2) is None:
+                    return {"ok": False, "error": "no fresh screen frame after the action"}
+            frame = self.s.ring.newest()
+            if frame is None or self.frame_held(frame):
+                return {"ok": False, "error": "no screen frame available"}
         q = Question(name="check", kind="predicate", instructions=question or "Is the task done?")
         async with asyncio.timeout(8):
             answers = await self.decider.decide([q], images=[frame])
         self.metrics.decisions += 1
         p = answers[0].probability if answers else None
-        if p is None:
-            return {"ok": False, "error": "no answer"}
-        return {"ok": True, "answer": "yes" if p >= 0.5 else "no", "probability": round(p, 2)}
+        if p is None or not 0 <= p <= 1 or p == 0.5:
+            return {"ok": False, "error": "could not verify the screen"}
+        return {"ok": True, "answer": "yes" if p > 0.5 else "no", "probability": round(p, 2)}
 
     async def tool_say(self, text: str = "") -> dict:
         await self.s.emit("say", text=text[:300])

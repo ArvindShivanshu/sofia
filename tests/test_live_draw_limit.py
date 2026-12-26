@@ -71,3 +71,25 @@ def test_redelivered_oversized_call_never_draws_a_prefix():
         act.assert_awaited_once_with([LINE])
 
     asyncio.run(run())
+
+
+def test_only_geometry_resolves_targets_and_only_the_outcome_signals_failure():
+    agent, act = recording_agent()
+    lines = [
+        'label @"Search button" "See @t99 here" @t2',
+        'answer "No error detected or access denied"',
+        "erase @t2",
+    ]
+    result = asyncio.run(agent.tool_draw(lines))
+    assert result["ok"], result
+    agent.resolver.find.assert_awaited_once_with("Search button")
+    act.assert_awaited_once_with(['label 5 5 "See @t99 here" @t2', *lines[1:]])
+
+
+@pytest.mark.parametrize("out", [[], ["held: waiting for a fresh frame"], [f"{LINE} (ok)"], [f"{LINE} (skipped)"] * 2])
+def test_unconfirmed_or_partial_drawing_is_not_a_success(out):
+    agent, act = recording_agent()
+    act.side_effect = None
+    act.return_value = out
+    result = asyncio.run(agent.tool_draw([LINE, LINE]))
+    assert not result["ok"] and result["done"] == out

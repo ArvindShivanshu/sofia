@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 from io import BytesIO
+from unittest.mock import AsyncMock
 
 from PIL import Image
 
 from sofia.config import Config
+from sofia.live import match_ax
 from sofia.server.session import Session
 from sofia.types import Frame
 
@@ -122,6 +124,86 @@ def test_drag_rejects_ungrounded_destination_coordinates():
                 resolved, err = await a._resolve_line(bad)
                 assert resolved is None, bad
                 assert err is not None and "raw coordinates" in err, (bad, err)
+        finally:
+            await s.live_stop()
+
+    asyncio.run(run())
+
+
+def test_open_is_a_button_name_even_when_cancel_is_higher():
+    cancel = dict(role="AXButton", title="Cancel", y=10)
+    open_button = dict(role="AXButton", title="Open", y=50)
+    for target in ("Open", "the Open button"):
+        assert match_ax(target, [cancel, open_button])[0] == open_button
+        assert match_ax(target, [cancel]) is None
+
+
+def test_local_choice_does_not_click_an_unrelated_control_by_default():
+    async def run():
+        s = _session()
+        s.ax_query = AsyncMock(return_value=[dict(role="AXButton", title="Cancel", x=10, y=20, w=80, h=30)])
+        await s.live_start()
+        try:
+            # The offline chooser gives Cancel and "none of these" equal scores.
+            assert await s.live.resolver.find("Archive button", wait_s=0) is None
+            assert (await s.live.resolver.find("Cancel button", wait_s=0)).label == "AXButton 'Cancel'"
+        finally:
+            await s.live_stop()
+
+    asyncio.run(run())
+
+
+def test_quoted_click_uses_the_same_lookup_and_gate_as_an_explicit_target():
+    async def run():
+        s = _session()
+        await s.live_start()
+        try:
+            s.live_act = AsyncMock(return_value=["click 1200 568 (denied: not confirmed)"])
+            result = await s.live.tool_act(['click "Search button"', 'type "unwanted"'])
+            assert not result["ok"] and "denied" in result["error"]
+            s.live_act.assert_awaited_once_with(["click 1200 568"])
+            assert (await s.live._resolve_line('click "Search button" "extra"'))[1]
+        finally:
+            await s.live_stop()
+
+    asyncio.run(run())
+
+
+def test_changed_screen_expires_refs_and_raw_coordinates_without_reusing_ids():
+    async def run():
+        s = _session()
+        await s.live_start()
+        try:
+            a = s.live
+            assert (await a.tool_find("Search button"))["ref"] == "t1"
+            s.ring.push(Frame(_jpeg(), 1280, 831, s.clock.now(), changed=False))
+            assert await a._resolve_line("click @t1") == ("click 1200 568", None)
+            s.ring.push(Frame(_jpeg(), 1280, 831, s.clock.now(), changed=True))
+            s.live_act = AsyncMock()
+            assert not (await a.tool_act(["click @t1"]))["ok"]
+            assert not (await a.tool_act(["click 1200 568"]))["ok"]
+            assert not (await a.tool_draw(["circle @t1 12"]))["ok"]
+            s.live_act.assert_not_awaited()
+            assert (await a.tool_find("Search field"))["ref"] == "t2"
+            assert (await a._resolve_line("click @t1"))[1]
+            assert await a._resolve_line("click @t2") == ("click 1036 568", None)
+        finally:
+            await s.live_stop()
+
+    asyncio.run(run())
+
+
+def test_a_stale_client_reply_also_invalidates_refs_before_the_next_frame():
+    async def run():
+        s = _session()
+        await s.live_start()
+        try:
+            a = s.live
+            s.live_act = AsyncMock(return_value=["click 1200 568 (error: stale_target)"])
+            ref = (await a.tool_find("Search button"))["ref"]
+            assert not (await a.tool_act([f"click @{ref}", 'type "unwanted"']))["ok"]
+            assert not (await a.tool_act([f"click @{ref}"]))["ok"]
+            s.live_act.assert_awaited_once_with(["click 1200 568"])
         finally:
             await s.live_stop()
 
