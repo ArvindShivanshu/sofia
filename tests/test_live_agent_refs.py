@@ -208,3 +208,12 @@ def test_a_stale_client_reply_also_invalidates_refs_before_the_next_frame():
             await s.live_stop()
 
     asyncio.run(run())
+
+
+def test_search_lookup_never_picks_message_composer():
+    composer = dict(role="AXTextArea", placeholder="Type a message", y=600, w=300, h=40)
+    search = dict(role="AXSearchField", placeholder="Search or start new chat", y=120, w=240, h=30)
+    assert match_ax("searchbox", [composer]) is None
+    assert match_ax("search bar", [composer]) is None
+    assert match_ax("searchbox", [composer, search])[0] == search
+    assert match_ax("search bar", [composer, search])[0] == search

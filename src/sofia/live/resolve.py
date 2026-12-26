@@ -133,6 +133,9 @@ def describe(c: dict) -> str:
     return f"{c.get('role', '')} '{name}'".strip()
 
 
+COMPOSER_WORDS = {"message", "compose", "composer", "reply"}
+
+
 def score_candidate(target_words: list[str], roles: set[str] | None, c: dict) -> float:
     cw = set(words(candidate_text(c)))
     if not target_words:
@@ -143,8 +146,16 @@ def score_candidate(target_words: list[str], roles: set[str] | None, c: dict) ->
         )
         s = hit / len(target_words)
     role = c.get("role", "")
+    # Never let a generic "search" lookup fall into a chat/email composer
+    # unless the caller actually asked for a message/reply/compose box.
+    if "search" in target_words and not (set(target_words) & COMPOSER_WORDS):
+        label_words = set(words(" ".join(str(c.get(k) or "") for k in ("title", "label", "placeholder", "id"))))
+        if label_words & COMPOSER_WORDS and "search" not in label_words:
+            return 0.0
     if roles:
         s = s + 0.3 if role in roles else s * 0.5
+    if "search" in target_words and role == "AXSearchField":
+        s += 0.15
     if role == "AXStaticText":
         s *= 0.8
     elif role not in INTERACTIVE:
@@ -167,6 +178,8 @@ def match_ax(target: str, candidates: list[dict], threshold: float = 0.5) -> tup
     # a specific control. A role-only match could otherwise pick Cancel.
     if not content and "open" in toks:
         content = ["open"]
+    if not content and "searchbox" in toks:
+        content = ["search"]
     scored = [(score_candidate(content, roles, c), c) for c in candidates]
     scored = [(s, c) for s, c in scored if s > 0]
     if not scored:
