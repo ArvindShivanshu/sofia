@@ -42,7 +42,7 @@ Language and silence rules:
 - Ignore silence, background noise, breathing, room echo, and unclear audio. If there is no clear request from the user, stay completely silent.
 - Never greet spontaneously, never repeat or fabricate user speech, and never say filler like "Hang on" or "I'm here" unless the user just asked a clear question.
 
-Wait until the user finishes a clear, complete request before calling act or draw; harmless steps need no permission. Never claim an action succeeded unless a tool confirmed it. Keep spoken replies to a few words and never read out coordinates.
+Wait until the user finishes a clear, complete request before calling act or draw; harmless steps need no permission. Never claim an action succeeded unless a tool confirmed it. Never repeat the same act (especially typing and pressing enter/return to send a message) once it returns ok; if check fails or cannot verify the screen, trust the ok result instead of re-sending. Keep spoken replies to a few words and never read out coordinates.
 
 Tools:
 - act(lines): run Sofia command lines in order, one per item:
@@ -289,6 +289,7 @@ def _consume_result(task: asyncio.Task) -> None:
 
 class LiveAgent:
     closed = False  # set by close(); a closed agent never starts or runs a tool
+    _last_ok_send: tuple[tuple[str, ...], float] | None = None
 
     def __init__(
         self,
@@ -413,11 +414,16 @@ class LiveAgent:
                 return
             now = self.s.clock.now()
             self.metrics.audio_s += len(pcm) / 2 / 24000
-            if voiced(pcm, threshold=0.002):
+            # Half-duplex echo suppression: do not feed Sofia's own speaker
+            # output back into the microphone while she is talking (prevents
+            # self-interruption and repeated replies).
+            if self.speak and now < self.playing_until + PLAYBACK_SLACK_S:
+                continue
+            if voiced(pcm, threshold=0.004):
                 self.last_voice_t = now
             # Skip sustained digital silence so Gemini Live does not
             # hallucinate greetings or foreign-language turns on dead air.
-            elif now - self.last_voice_t > 2.0:
+            elif now - self.last_voice_t > 1.6:
                 continue
             try:
                 await self.backend.send_audio(pcm, 24000)
@@ -788,6 +794,21 @@ class LiveAgent:
         if len(lines) > ACT_LINE_LIMIT:
             return {"ok": False, "done": [], "error": f"act accepts at most {ACT_LINE_LIMIT} lines. No lines ran."}
         batch = tuple(lines)  # the checked batch, unchanged across awaits
+        is_send_like = any(
+            l.lstrip().lower().startswith(("type ", "press enter", "press return")) for l in batch
+        )
+        now = self.s.clock.now()
+        if (
+            is_send_like
+            and self._last_ok_send is not None
+            and self._last_ok_send[0] == batch
+            and now - self._last_ok_send[1] < 10.0
+        ):
+            return {
+                "ok": False,
+                "done": [],
+                "error": "duplicate action skipped: those exact commands just succeeded; wait or ask the user instead of repeating",
+            }
         done: list[str] = []
         denials = self.denials
         async with self.act_lock:
@@ -819,6 +840,8 @@ class LiveAgent:
                         if act_denied(status):
                             self.denials += 1
                         return {"ok": False, "done": done, "error": status}
+        if is_send_like:
+            self._last_ok_send = (batch, self.s.clock.now())
         return {"ok": True, "done": done}
 
     async def tool_draw(self, lines: list[str] | str = ()) -> dict:
