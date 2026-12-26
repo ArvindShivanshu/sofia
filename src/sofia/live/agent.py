@@ -797,14 +797,25 @@ class LiveAgent:
         if len(lines) > ACT_LINE_LIMIT:
             return {"ok": False, "done": [], "error": f"act accepts at most {ACT_LINE_LIMIT} lines. No lines ran."}
         batch = tuple(lines)  # the checked batch, unchanged across awaits
-        is_send_like = any(
-            l.lstrip().lower().startswith(("type ", "press enter", "press return")) for l in batch
+        _once_prefixes = (
+            "type ",
+            "open ",
+            "press enter",
+            "press return",
+            "press cmd+t",
+            "press cmd+n",
+            "press cmd+w",
+            "press ctrl+t",
+            "press ctrl+n",
+            "press ctrl+w",
         )
+        norm = tuple(l.strip().lower() for l in batch)
+        is_send_like = any(l.startswith(_once_prefixes) for l in norm)
         now = self.s.clock.now()
         if (
             is_send_like
             and self._last_ok_send is not None
-            and self._last_ok_send[0] == batch
+            and self._last_ok_send[0] == norm
             and now - self._last_ok_send[1] < 10.0
         ):
             return {
@@ -844,7 +855,7 @@ class LiveAgent:
                             self.denials += 1
                         return {"ok": False, "done": done, "error": status}
         if is_send_like:
-            self._last_ok_send = (batch, self.s.clock.now())
+            self._last_ok_send = (norm, self.s.clock.now())
         return {"ok": True, "done": done}
 
     async def tool_draw(self, lines: list[str] | str = ()) -> dict:
