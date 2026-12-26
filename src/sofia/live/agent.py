@@ -815,13 +815,15 @@ class LiveAgent:
             "press ctrl+w",
         )
         norm = tuple(l.strip().lower() for l in batch)
+        is_open_only = bool(norm) and all(l.startswith("open ") for l in norm)
         is_send_like = any(l.startswith(_once_prefixes) for l in norm)
+        guard_window = 3.0 if is_open_only else 10.0
         now = self.s.clock.now()
         if (
             is_send_like
             and self._last_ok_send is not None
             and self._last_ok_send[0] == norm
-            and now - self._last_ok_send[1] < 10.0
+            and now - self._last_ok_send[1] < guard_window
         ):
             return {
                 "ok": False,
@@ -937,18 +939,24 @@ class LiveAgent:
 
                 prov = get_provider(self.s.cfg.provider, self.s.cfg)
                 prompt = f"Question about the screenshot: {q.instructions}\nReply with exactly one word: yes or no."
+                chunks: list[str] = []
                 async with asyncio.timeout(8):
-                    resp = await prov.complete(
-                        [Message("system", "You are a visual verifier. Reply only 'yes' or 'no'."), Message("user", prompt, [frame])],
-                        max_tokens=8,
-                    )
-                ans = (resp.text or "").strip().lower()
+                    async for tok in prov.stream(
+                        [
+                            Message("system", "You are a visual verifier. Reply only 'yes' or 'no'."),
+                            Message("user", prompt),
+                        ],
+                        images=[frame],
+                        max_tokens=16,
+                    ):
+                        chunks.append(tok)
+                ans = "".join(chunks).strip().lower()
                 if ans.startswith("yes"):
                     return {"ok": True, "answer": "yes", "probability": 0.9}
                 if ans.startswith("no"):
                     return {"ok": True, "answer": "no", "probability": 0.1}
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"live tool check fallback error: {type(exc).__name__}: {exc}", flush=True)
         if p is None or not 0 <= p <= 1 or p == 0.5:
             return {"ok": False, "error": "could not verify the screen"}
         return {"ok": True, "answer": "yes" if p > 0.5 else "no", "probability": round(p, 2)}
