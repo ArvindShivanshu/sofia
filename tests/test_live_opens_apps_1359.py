@@ -99,6 +99,7 @@ def test_live_prompt_and_vad_guard_against_hallucinations():
     assert "NOT a message composer" in LIVE_PROMPT
     assert "do NOT press enter/return after typing a search query" in LIVE_PROMPT
     assert "Prefer cursor clicks for every UI action" in LIVE_PROMPT
+    assert "already contains previous text, clear it FIRST" in LIVE_PROMPT
     assert "misheard phonetically" in LIVE_PROMPT
     backend = GeminiLiveBackend(api_key="test-key")
     assert backend.config.silence_duration_ms == 900

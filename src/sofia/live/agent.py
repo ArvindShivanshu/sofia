@@ -53,7 +53,7 @@ Tools:
   To search inside an app:
   1) Click the visible search bar/field directly with the cursor (click @"search bar" / @"Search" field in the sidebar) as its own step. Do NOT use keyboard shortcuts like cmd+f/ctrl+f.
   2) Before typing, verify from the latest screen frame that the search box itself—NOT a message composer, comment box, or chat reply field—is focused. If it is not, click the search box directly instead of typing.
-  3) Type the query with type "query". In messaging/chat apps, do NOT press enter/return after typing a search query, because enter can accidentally send the query as a message; read the filtered list and click the matching result with the cursor instead.
+  3) If the search box already contains previous text, clear it FIRST by clicking its clear/X button with the cursor (or if no clear button is visible, select all with press {"ctrl" if sys.platform == "win32" else "cmd"}+a and press delete/backspace). Only then type the new query with type "query". In messaging/chat apps, do NOT press enter/return after typing a search query, because enter can accidentally send the query as a message; read the filtered list and click the matching result with the cursor instead.
   Spoken names and proper nouns can be misheard phonetically. After searching for a person, contact, or file, check the visible results on screen before opening or sending anything: if no exact match appears, the spelling differs, or multiple similar matches appear, ask the user to confirm or spell it instead of guessing.
   To fill a field: click @"the field", then type "text", then click the submit/send button (or press enter only if there is no visible button and the user asked to submit/send).{
     ""
