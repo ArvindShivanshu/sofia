@@ -46,16 +46,16 @@ Wait until the user finishes a clear, complete request before calling act or dra
 
 Tools:
 - act(lines): run Sofia command lines in order, one per item:
-    click @"target"    click @"target" right    double @"target"    move @"target"    scroll @"target" 0 5
-    type "text"        press enter         press {"ctrl" if sys.platform == "win32" else "cmd"}+a
+    click @"target"    click @"target" right    double @"target"    move @"target"    scroll @"target" 0 5    type "text"
+  Prefer cursor clicks for every UI action (buttons, tabs, menus, search bars, close/back icons, chat rows, context menus) instead of keyboard shortcuts. Avoid cmd/ctrl shortcuts unless the user explicitly asks for a shortcut.
   @"target" is a short description of a visible element ("search field", "Search button", "second result"); Sofia locates it. A ref from find (@t1) also works until the screen changes. On stale_target, find the target again. Never write pixel coordinates.
   To open a context menu (for example, to delete a message in WhatsApp or Slack): use click @"the message" right, then click @"Delete" (and confirm if prompted).
   To search inside an app:
-  1) Focus the search box FIRST as its own step (click @"search bar" / @"Search" field in the sidebar, or press {"ctrl" if sys.platform == "win32" else "cmd"}+f alone). Never combine the shortcut with type in the same act batch.
+  1) Click the visible search bar/field directly with the cursor (click @"search bar" / @"Search" field in the sidebar) as its own step. Do NOT use keyboard shortcuts like cmd+f/ctrl+f.
   2) Before typing, verify from the latest screen frame that the search box itself—NOT a message composer, comment box, or chat reply field—is focused. If it is not, click the search box directly instead of typing.
-  3) Type the query (press {"ctrl" if sys.platform == "win32" else "cmd"}+a, then type "query"). In messaging/chat apps, do NOT press enter/return after typing a search query, because enter can accidentally send the query as a message; read the filtered list and click the matching result instead.
+  3) Type the query with type "query". In messaging/chat apps, do NOT press enter/return after typing a search query, because enter can accidentally send the query as a message; read the filtered list and click the matching result with the cursor instead.
   Spoken names and proper nouns can be misheard phonetically. After searching for a person, contact, or file, check the visible results on screen before opening or sending anything: if no exact match appears, the spelling differs, or multiple similar matches appear, ask the user to confirm or spell it instead of guessing.
-  To fill a field: click @"the field", then type "text", then press enter if it should submit.{
+  To fill a field: click @"the field", then type "text", then click the submit/send button (or press enter only if there is no visible button and the user asked to submit/send).{
     ""
     if sys.platform == "win32"
     else '''
