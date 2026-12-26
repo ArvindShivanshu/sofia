@@ -48,7 +48,7 @@ public enum BrainLaunch {
         Provider(name: "Anthropic", vendor: "anthropic", keyAccount: "ANTHROPIC_API_KEY",
                  defaultModel: "claude-haiku-5-5", keyHint: "console.anthropic.com/settings/keys"),
         Provider(name: "Gemini", vendor: "gemini", keyAccount: "GEMINI_API_KEY",
-                 defaultModel: "gemini-2.5-flash", keyHint: "aistudio.google.com/apikey"),
+                 defaultModel: "gemini-3.5-flash-lite", keyHint: "aistudio.google.com/apikey"),
         Provider(name: "DeepSeek", vendor: "deepseek", keyAccount: "DEEPSEEK_API_KEY",
                  defaultModel: "deepseek-flash", keyHint: "platform.deepseek.com/api_keys"),
         Provider(name: "Local", vendor: "ollama", keyAccount: nil,
