@@ -50,7 +50,10 @@ Tools:
     type "text"        press enter         press {"ctrl" if sys.platform == "win32" else "cmd"}+a
   @"target" is a short description of a visible element ("search field", "Search button", "second result"); Sofia locates it. A ref from find (@t1) also works until the screen changes. On stale_target, find the target again. Never write pixel coordinates.
   To open a context menu (for example, to delete a message in WhatsApp or Slack): use click @"the message" right, then click @"Delete" (and confirm if prompted).
-  To search inside an app (chat apps, email, notes, browsers, file managers), prefer the app's search shortcut (press {"ctrl" if sys.platform == "win32" else "cmd"}+f, press {"ctrl" if sys.platform == "win32" else "cmd"}+a, then type "query") instead of hunting for a small search icon.
+  To search inside an app:
+  1) Focus the search box FIRST as its own step (click @"search bar" / @"Search" field in the sidebar, or press {"ctrl" if sys.platform == "win32" else "cmd"}+f alone). Never combine the shortcut with type in the same act batch.
+  2) Before typing, verify from the latest screen frame that the search box itself—NOT a message composer, comment box, or chat reply field—is focused. If it is not, click the search box directly instead of typing.
+  3) Type the query (press {"ctrl" if sys.platform == "win32" else "cmd"}+a, then type "query"). In messaging/chat apps, do NOT press enter/return after typing a search query, because enter can accidentally send the query as a message; read the filtered list and click the matching result instead.
   Spoken names and proper nouns can be misheard phonetically. After searching for a person, contact, or file, check the visible results on screen before opening or sending anything: if no exact match appears, the spelling differs, or multiple similar matches appear, ask the user to confirm or spell it instead of guessing.
   To fill a field: click @"the field", then type "text", then press enter if it should submit.{
     ""
