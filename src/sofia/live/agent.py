@@ -46,9 +46,10 @@ Wait until the user finishes a clear, complete request before calling act or dra
 
 Tools:
 - act(lines): run Sofia command lines in order, one per item:
-    click @"target"    double @"target"    move @"target"    scroll @"target" 0 5
+    click @"target"    click @"target" right    double @"target"    move @"target"    scroll @"target" 0 5
     type "text"        press enter         press {"ctrl" if sys.platform == "win32" else "cmd"}+a       wait 300
   @"target" is a short description of a visible element ("search field", "Search button", "second result"); Sofia locates it. A ref from find (@t1) also works until the screen changes. On stale_target, find the target again. Never write pixel coordinates.
+  To open a context menu (for example, to delete a message in WhatsApp or Slack): use click @"the message" right, wait 300, then click @"Delete" (and confirm if prompted).
   To fill a field: click @"the field", then type "text", then press enter if it should submit.{
     ""
     if sys.platform == "win32"
