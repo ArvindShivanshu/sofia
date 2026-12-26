@@ -185,6 +185,7 @@ class GeminiLiveBackend:
                 if interrupted:
                     yield LiveEvent("interrupted")
                 turn = sc.get("modelTurn")
+                saw_text = False
                 if isinstance(turn, dict):
                     for part in turn.get("parts") or []:
                         if not isinstance(part, dict) or part.get("thought"):
@@ -193,9 +194,12 @@ class GeminiLiveBackend:
                         if isinstance(inline, dict) and inline.get("data"):
                             yield LiveEvent("audio_out", audio=base64.b64decode(inline["data"]))
                         if part.get("text") and not interrupted:
+                            saw_text = True
                             yield LiveEvent("transcript_out", text=part["text"])
                 out = sc.get("outputTranscription")
-                if isinstance(out, dict) and out.get("text") and not interrupted:
+                # Prefer modelTurn text when both arrive on the same message so
+                # the spoken reply is not printed twice in the caption bubble.
+                if isinstance(out, dict) and out.get("text") and not interrupted and not saw_text:
                     yield LiveEvent("transcript_out", text=out["text"])
                 if sc.get("turnComplete") and sc.get("interactionStatus") != "IN_PROGRESS":
                     yield LiveEvent("turn_complete")

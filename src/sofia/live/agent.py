@@ -582,6 +582,8 @@ class LiveAgent:
         elif ev.kind == "transcript_out":
             if self.heard_stop:
                 return
+            if ev.text and ev.text.strip() and self.agent_text.strip().endswith(ev.text.strip()):
+                return
             self.agent_text += ev.text
             await s.emit("live.transcript", role="agent", text=self.agent_text[-400:], final=False)
         elif ev.kind == "audio_out":
