@@ -579,11 +579,13 @@ public final class ClientSession {
     static let screenLocked = Notification.Name("com.apple.screenIsLocked")
     static let screenUnlocked = Notification.Name("com.apple.screenIsUnlocked")
 
-    /// The displays woke: a capture the system stopped, waiting or failed,
-    /// starts again after a second, not after its next wait.
+    /// The displays woke: restart capture promptly if the system stopped it,
+    /// or if a running stream silently stalled across sleep/lock (no frame in >15 s).
     func screensWoke(why: String = "capture: the displays woke") {
         screensAsleep = false
-        guard !sharingStoppedByUser, captureRestarts > 0, captureRestart != nil || !capturing, let c = capturer else { return }
+        guard !sharingStoppedByUser, let c = capturer else { return }
+        let stale = lastScreenFrameAt.map { Date().timeIntervalSince($0) > 15.0 } ?? false
+        guard (captureRestarts > 0 && (captureRestart != nil || !capturing)) || stale else { return }
         scheduleCaptureRestart(of: c, after: 1, why: why)
     }
 

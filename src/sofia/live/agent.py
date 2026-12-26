@@ -928,6 +928,27 @@ class LiveAgent:
             answers = await self.decider.decide([q], images=[frame])
         self.metrics.decisions += 1
         p = answers[0].probability if answers else None
+        if (p is None or not 0 <= p <= 1 or p == 0.5) and getattr(self.s, "cfg", None) is not None:
+            # Offline decider cannot inspect pixels: ask the active vision
+            # provider a concise yes/no question on the newest frame instead.
+            try:
+                from ..providers import get_provider
+                from ..types import Message
+
+                prov = get_provider(self.s.cfg.provider, self.s.cfg)
+                prompt = f"Question about the screenshot: {q.instructions}\nReply with exactly one word: yes or no."
+                async with asyncio.timeout(8):
+                    resp = await prov.complete(
+                        [Message("system", "You are a visual verifier. Reply only 'yes' or 'no'."), Message("user", prompt, [frame])],
+                        max_tokens=8,
+                    )
+                ans = (resp.text or "").strip().lower()
+                if ans.startswith("yes"):
+                    return {"ok": True, "answer": "yes", "probability": 0.9}
+                if ans.startswith("no"):
+                    return {"ok": True, "answer": "no", "probability": 0.1}
+            except Exception:
+                pass
         if p is None or not 0 <= p <= 1 or p == 0.5:
             return {"ok": False, "error": "could not verify the screen"}
         return {"ok": True, "answer": "yes" if p > 0.5 else "no", "probability": round(p, 2)}
