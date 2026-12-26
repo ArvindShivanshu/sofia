@@ -162,8 +162,24 @@ public final class BuddyModel: ObservableObject {
     /// A few plain words on the pill: 40 characters at most, never cut mid-word.
     public func showError(_ text: String) { set(state: .error, text: CompanionNotice.fit(text)) }
 
-    public func say(_ text: String) { bubble = Bubble(text: text, style: .say, start: Self.now) }
-    public func transcript(_ text: String) { bubble = Bubble(text: text, style: .transcript, start: Self.now) }
+    public func say(_ text: String) {
+        let now = Self.now
+        if let b = bubble, b.style == .say, !b.expired(at: now) {
+            if text == b.text { return }
+            // Keep the original start time when streaming extends the same
+            // sentence so the typewriter does not wipe back to character 0.
+            if text.hasPrefix(b.text) {
+                bubble = Bubble(text: text, style: .say, start: b.start)
+                return
+            }
+        }
+        bubble = Bubble(text: text, style: .say, start: now)
+    }
+    public func transcript(_ text: String) {
+        let now = Self.now
+        if let b = bubble, b.style == .transcript, text == b.text { return }
+        bubble = Bubble(text: text, style: .transcript, start: now)
+    }
 
     /// Who answered the confirmation pill; logged with every approval.
     public enum ConfirmSource: String, Sendable {
