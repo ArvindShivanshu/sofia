@@ -96,5 +96,7 @@ def test_live_prompt_and_vad_guard_against_hallucinations():
     assert "Always respond in English" in LIVE_PROMPT
     assert "stay completely silent" in LIVE_PROMPT
     assert "Never claim an action succeeded" in LIVE_PROMPT
+    assert "search shortcut" in LIVE_PROMPT
+    assert "misheard phonetically" in LIVE_PROMPT
     backend = GeminiLiveBackend(api_key="test-key")
     assert backend.config.silence_duration_ms == 900

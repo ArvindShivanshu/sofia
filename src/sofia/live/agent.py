@@ -50,6 +50,8 @@ Tools:
     type "text"        press enter         press {"ctrl" if sys.platform == "win32" else "cmd"}+a
   @"target" is a short description of a visible element ("search field", "Search button", "second result"); Sofia locates it. A ref from find (@t1) also works until the screen changes. On stale_target, find the target again. Never write pixel coordinates.
   To open a context menu (for example, to delete a message in WhatsApp or Slack): use click @"the message" right, then click @"Delete" (and confirm if prompted).
+  To search inside an app (chat apps, email, notes, browsers, file managers), prefer the app's search shortcut (press {"ctrl" if sys.platform == "win32" else "cmd"}+f, press {"ctrl" if sys.platform == "win32" else "cmd"}+a, then type "query") instead of hunting for a small search icon.
+  Spoken names and proper nouns can be misheard phonetically. After searching for a person, contact, or file, check the visible results on screen before opening or sending anything: if no exact match appears, the spelling differs, or multiple similar matches appear, ask the user to confirm or spell it instead of guessing.
   To fill a field: click @"the field", then type "text", then press enter if it should submit.{
     ""
     if sys.platform == "win32"
