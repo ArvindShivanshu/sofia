@@ -413,11 +413,11 @@ class LiveAgent:
                 return
             now = self.s.clock.now()
             self.metrics.audio_s += len(pcm) / 2 / 24000
-            if voiced(pcm, threshold=0.008):
+            if voiced(pcm, threshold=0.002):
                 self.last_voice_t = now
-            # Skip continuous silence/ambient noise so Gemini Live does not
+            # Skip sustained digital silence so Gemini Live does not
             # hallucinate greetings or foreign-language turns on dead air.
-            elif now - self.last_voice_t > 1.2:
+            elif now - self.last_voice_t > 2.0:
                 continue
             try:
                 await self.backend.send_audio(pcm, 24000)
