@@ -369,7 +369,7 @@ class Resolver:
                 t.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
 
-    async def find(self, target: str, *, wait_s: float = 1.5) -> Found | None:
+    async def find(self, target: str, *, wait_s: float = 0.6) -> Found | None:
         """AX first (retrying briefly: the element may be about to appear),
         then the grounder."""
         t0 = time.perf_counter()
@@ -401,7 +401,8 @@ class Resolver:
             try:
                 async with asyncio.timeout(15):
                     pt = await self.grounder.locate(target, frame)
-            except Exception:
+            except Exception as exc:
+                print(f"grounder error ({self.grounder.name}): {type(exc).__name__}: {str(exc)[:160]}", flush=True)
                 pt = None
             if pt:
                 self.stats["grounder"] += 1
