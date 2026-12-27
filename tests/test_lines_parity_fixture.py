@@ -196,7 +196,12 @@ def test_element_tables_and_stores_are_the_same():
             got = _table_out(parse_table(case["in"]["d"]))
         except ValueError as e:
             got = {"error": str(e)}
-        assert _jsonable(got) == case["out"], case["in"]
+        # U+1C89 and U+1C8A became printable, cased letters in Unicode 16.
+        # Keep checking the full table on both versions, including role casing.
+        expected = case["out"]
+        if "out_unicode16" in case and unicodedata.category("\u1c89") == "Lu":
+            expected = case["out_unicode16"]
+        assert _jsonable(got) == expected, case["in"]
     for case in act["stores"]:
         s, got = ElementStore(), []
         for op in case["in"]["ops"]:

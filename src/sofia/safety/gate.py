@@ -762,13 +762,14 @@ _BREAKS = "".join(re.escape(ch) for ch in sorted(LINE_BREAKS))
 # as --no-confirm, so prefixes still count. A command typed in pieces is
 # checked again on Return (typed_line); history recall and aliases are not
 # seen here, and the acting lock (safety/acting.py) stops a second live run.
+# Older installations still expose the Freefall CLI and Python module.
 _SOFIA_AGENT = re.compile(
     rf"""(?:\A|(?<=[\s;&|(`'"{_BREAKS}]))
         (?:
             (?:[\w.~:%$-]*[\\/])*(?:python[\d.]*|py)(?:\.exe)?['"]?(?:\s+-[\w.]+)*
-            \s+-m\s+(?:sofia|sofia)(?:\.cli)?
+            \s+-m\s+(?:sofia|freefall)(?:\.cli)?
           | (?:(?:uvx|pipx\s+run|uv\s+(?:tool\s+)?run)\s+)?
-            (?:['"][^'"{_BREAKS}]*[\\/]|(?:[\w.~:%$-]*[\\/])*)(?:sofia|sofia)(?:-client)?(?:\.exe)?['"]?
+            (?:['"][^'"{_BREAKS}]*[\\/]|(?:[\w.~:%$-]*[\\/])*)(?:sofia|freefall)(?:-client)?(?:\.exe)?['"]?
         )
         \s+(?:run|serve|connect|mcp)\b""",
     re.I | re.X,

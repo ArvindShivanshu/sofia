@@ -57,6 +57,52 @@
 
 ---
 
+> **Official links**
+>
+> Visit [simplora.in](https://simplora.in), the only Sofia website we own. Get installers from the [Releases page](https://github.com/simplora-ai/sofia/releases).
+>
+> - Not ours: sofia.site, sofia.sh and look-alike repos. Do not download from them or trust them.
+
+## Install
+
+> **Security** — The only official downloads are on the [Releases page](https://github.com/simplora-ai/sofia/releases) and at [simplora.in](https://simplora.in/sofia/). Other repos or sites that use the Sofia name are not maintained by us. Release files are built in CI and come with `SHA256SUMS` and an SBOM. [Check your download](#check-a-download) before installing and [report a look-alike repository or site](https://github.com/simplora-ai/sofia/issues).
+
+Download [Sofia for macOS](https://github.com/simplora-ai/sofia/releases/latest/download/Sofia-macOS.dmg), the [Windows preview](https://github.com/simplora-ai/sofia/releases/latest/download/Sofia-windows-x64.msi) or the [Linux preview](https://github.com/simplora-ai/sofia/releases/latest/download/Sofia-linux-x86_64.AppImage).
+
+On macOS, you can also download and review the installer before running it. The installer checks the release checksum.
+
+```bash
+curl -fsSL https://simplora.in/sofia/install.sh -o install-sofia.sh
+less install-sofia.sh
+sh install-sofia.sh
+```
+
+### Check a download
+
+Download `SHA256SUMS` from the same release on the releases page and save it alongside the installer. The [release workflow](.github/workflows/release.yml) also publishes the dependency list in `sofia-sbom.spdx.json`. The installers are not code signed yet with developer certificates. The macOS app is ad-hoc signed.
+
+Run the command for your platform from the download directory. On macOS or Linux, check that the installer filename appears with `OK`.
+
+```bash
+# macOS
+shasum -a 256 -c --ignore-missing SHA256SUMS
+# Linux
+sha256sum -c --ignore-missing SHA256SUMS
+```
+
+On Windows, compare the two hashes in PowerShell.
+
+```powershell
+(Get-FileHash Sofia-windows-x64.msi -Algorithm SHA256).Hash
+Select-String -Path SHA256SUMS -Pattern Sofia-windows-x64.msi -SimpleMatch
+```
+
+If the checksum is missing or differs, stop the installation. You can also verify the macOS build provenance with the GitHub CLI.
+
+```bash
+gh attestation verify Sofia-macOS.dmg --repo simplora-ai/sofia
+```
+
 ## Quick Start & Live Testing (macOS)
 
 ### Prerequisites
